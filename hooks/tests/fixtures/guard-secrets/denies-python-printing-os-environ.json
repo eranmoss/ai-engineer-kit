@@ -1,0 +1,13 @@
+{
+  "name": "denies python printing os.environ",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "python3 -c \"import os; print(dict(os.environ))\""
+    }
+  },
+  "expect_exit": 2,
+  "expect_stdout_contains": [
+    "deny"
+  ]
+}

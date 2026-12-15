@@ -1,0 +1,15 @@
+{
+  "name": "allows ordinary source",
+  "stdin": {
+    "tool_name": "Edit",
+    "tool_input": {
+      "file_path": "src/app.ts",
+      "old_string": "x",
+      "new_string": "x"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": [
+    "ask"
+  ]
+}

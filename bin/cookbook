@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# The cookbook workbench. Everything the cookbook is now lives in this one repo:
+# the document, the artifacts that implement it, the host that serves it, and the
+# checks that gate it.
+#
+# This used to reach into docs-review for the prose and the host through two
+# gitignored symlinks. It does not any more, and it must not again: the separation is
+# the point. Nothing here reads a path outside this repository.
+set -euo pipefail
+
+KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+APP="$KIT/app"
+DOC="$KIT/document"
+
+usage() {
+  cat <<'EOF'
+usage: bin/cookbook <command>
+
+  status    what is on disk and what is committed
+  check     artifact headers, every fixture, golden-set STRUCTURE, host end to end
+  enforce   install the guards on this machine (sudo bin/cookbook enforce --managed for the managed file)
+  sweep     confidential-looking files tracked in any repository of the workspace
+            (does NOT score the bot's answers - that is 'eval', it costs money)
+  build     rebuild the manifest and the page
+  corpus    the admin's queued repo requests (--merge adds them to sources.json)
+  serve     run the host locally on :8099 (in-memory store, no Redis)
+  eval      score the bot against the golden set   ** COSTS MONEY, needs a key **
+  ledger    tail the shared agent ledger
+
+Layout:
+  document/   the prose and its rendered page
+  app/        the host: build-page.py, server.js, Dockerfile
+  <the kit>   baseline, scaffold, skills, hooks, agents, prompts, examples,
+              checks, evals, coordination
+
+  CLAUDE.md  how to work here
+EOF
+}
+
+cmd_status() {
+  echo "── document"
+  ls -l "$DOC" | tail -n +2 | sed 's/^/   /'
+  echo
+  echo "── repo"
+  git -C "$KIT" log -1 --pretty='   %h %ad %s' --date=short
+  local dirty; dirty=$(git -C "$KIT" status --short)
+  [ -n "$dirty" ] && printf '%s\n' "$dirty" | sed 's/^/   /' || echo "   clean"
+  git -C "$KIT" status -sb | head -1 | sed 's/^/   /'
+  python3 "$KIT/build-manifest.py" --check 2>&1 | sed 's/^/   /'
+}
+
+case "${1:-}" in
+  status)  cmd_status ;;
+  enforce) "$KIT/scaffold/enforce.sh" "${2:-}" ;;        # install the guards on this machine (--managed with sudo)
+  sweep)   "$KIT/checks/confidential-files.sh" ;;        # confidential-looking files tracked in any repository
+  check)   # the manifest is the link, the fixtures are the guarantee, the golden set is
+           # the gate for a bot that does not exist yet. All three, or none is worth much.
+           rc=0
+           python3 "$KIT/build-manifest.py" --check || rc=1
+           echo; "$KIT/hooks/tests/run-all.sh"        || rc=1
+           echo; "$KIT/checks/doc-parity.py"          || rc=1
+           echo; "$KIT/checks/tests/run-all.sh"       || rc=1
+           echo; "$KIT/evals/cookbook-qa/check-set.py" || rc=1
+           echo "   note: golden-set STRUCTURE only. Grounding is scored by 'bin/cookbook eval'"
+           echo "   (paid) and by the nightly loop after each corpus refresh."
+           echo; "$KIT/corpus/tests/run-all.sh"         || rc=1
+           echo; "$APP/tests/smoke.sh"                  || rc=1
+           exit $rc ;;
+  build)   python3 "$KIT/build-manifest.py" && python3 "$APP/build-page.py" ;;
+  corpus)  shift || true; python3 "$KIT/corpus/requests.py" "$@" ;;
+  serve)   [ -d "$APP/node_modules" ] || (cd "$APP" && npm install --omit=dev --no-audit --no-fund)
+           python3 "$KIT/build-manifest.py" >/dev/null && python3 "$APP/build-page.py" >/dev/null
+           # ?owner=1 reveals the password form. The default sign-in emails a link,
+           # and there is no mail wired locally, so without this you cannot get in.
+           echo "  open  http://localhost:8099/login?owner=1"
+           echo "  user  dev@local"
+           echo "  pass  dev"
+           echo
+           cd "$APP" && COOKBOOK_USERS="dev@local:dev" COOKBOOK_SESSION_SECRET=localdev PORT=8099 node server.js ;;
+  eval)    # Deliberately NOT part of `check`. It needs a running host, a model key and
+           # about a dollar, and a gate that costs money on every commit is a gate people
+           # route around. check validates that the SET resolves; this scores the bot.
+           shift || true
+           BASE="${BASE:-http://localhost:8099}" "$KIT/evals/cookbook-qa/run.py" "$@" ;;
+  ledger)  tail -n "${2:-60}" "$HOME/work/agent-bus/LEDGER.md" ;;
+  *)       usage; [ -z "${1:-}" ] && exit 0 || exit 2 ;;
+esac

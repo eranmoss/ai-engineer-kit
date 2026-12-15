@@ -1,0 +1,13 @@
+{
+  "name": "allows an ordinary read",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "cat README.md"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": [
+    "deny"
+  ]
+}

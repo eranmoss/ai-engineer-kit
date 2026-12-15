@@ -1,0 +1,1 @@
+{"name":"explicit paths allowed","stdin":{"tool_input":{"command":"git add server/cookbook.js migrations/067.sql"}},"expect_exit":0}

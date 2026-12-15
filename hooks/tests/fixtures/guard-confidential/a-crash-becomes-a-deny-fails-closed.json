@@ -1,0 +1,16 @@
+{
+  "name": "a crash becomes a deny (fails closed)",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "ls"
+    }
+  },
+  "expect_exit": 2,
+  "expect_stdout_contains": [
+    "deny"
+  ],
+  "env": {
+    "GUARD_SELFTEST_CRASH": "1"
+  }
+}

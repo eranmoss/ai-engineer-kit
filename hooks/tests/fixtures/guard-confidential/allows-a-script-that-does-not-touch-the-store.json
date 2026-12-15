@@ -1,0 +1,15 @@
+{
+  "name": "allows a script that does not touch the store",
+  "stdin": {
+    "tool_name": "Write",
+    "tool_input": {
+      "file_path": "scripts/count.py",
+      "content": "print(len(open('fixtures/anonymised/cases.json').read()))\n"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": [
+    "ask",
+    "deny"
+  ]
+}

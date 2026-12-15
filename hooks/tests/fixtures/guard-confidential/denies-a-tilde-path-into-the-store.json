@@ -1,0 +1,11 @@
+{
+  "name": "denies a tilde path into the store",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "less ~/confidential-store/x.pdf"
+    }
+  },
+  "expect_exit": 2,
+  "expect_stdout_contains": ["deny"]
+}

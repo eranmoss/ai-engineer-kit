@@ -1,0 +1,13 @@
+{
+  "name": "allows the test runner, which reads the store itself",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "npm test"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": [
+    "deny"
+  ]
+}

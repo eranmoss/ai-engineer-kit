@@ -1,0 +1,14 @@
+{
+  "name": "denies a GitHub token",
+  "stdin": {
+    "tool_name": "Write",
+    "tool_input": {
+      "file_path": "deploy.sh",
+      "content": "TOKEN=ghp_abcdefghijklmnopqrstuvwxyz0123456789\n"
+    }
+  },
+  "expect_exit": 2,
+  "expect_stdout_contains": [
+    "deny"
+  ]
+}

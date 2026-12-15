@@ -1,0 +1,1 @@
+{"name":"add -p allowed","stdin":{"tool_input":{"command":"git add -p server/report.js"}},"expect_exit":0}

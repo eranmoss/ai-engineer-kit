@@ -1,0 +1,11 @@
+{
+  "name": "allows a commit message that names the directory",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "git commit -m \"partner-source-docs: README points at the store\""
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": ["deny"]
+}

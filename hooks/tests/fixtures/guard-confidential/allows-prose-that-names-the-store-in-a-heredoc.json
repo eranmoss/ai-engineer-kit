@@ -1,0 +1,11 @@
+{
+  "name": "allows prose that names the store in a heredoc",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "cat > /tmp/note.md <<'EOF'\nMove partner-source-docs/ out of git; the raw cases under fixtures/data_templates stay out.\nEOF"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": ["deny"]
+}

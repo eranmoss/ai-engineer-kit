@@ -1,0 +1,31 @@
+{
+  "_comment": "cookbook §9.8 (run discipline: stamp what produced a result) · status: Adopting · purpose: The declared list of repositories the bot may answer from, and nothing else",
+  "_about": {
+    "why_declared": "A bot whose corpus is whatever someone happened to clone cannot refuse properly: it does not know what it is missing, so it answers about a repo it has never seen with the same confidence as one it has. This file is the boundary, written down. your-org alone has 63 repositories and most are dead; the live set is a judgment nobody can derive from a filesystem.",
+    "why_from_git": "Sources are fetched from the remote at sync time, never read off a working copy. Every file arrives with the commit it came from, so 'is this current' has an answer instead of an assumption.",
+    "how_to_add": "Add an entry, run ./corpus/sync.py, commit the manifest. include uses git sparse-checkout patterns.",
+    "how_to_remove": "Delete the entry and re-sync. The files go with it; there is no cache to forget about.",
+    "scope": "Four repositories, chosen 2026-08-20. This is the whole boundary: a question about any other repository has no answer here, and the bot must say so rather than reaching for the nearest thing it does have."
+  },
+  "sources": [
+    {
+      "repo": "your-org/service-one",
+      "ref": "main",
+      "include": [
+        "CLAUDE.md",
+        "README.md",
+        "docs/*.md"
+      ],
+      "why": "Example entry: say what this repository is and why the bot should be able to answer about it."
+    },
+    {
+      "repo": "your-org/service-two",
+      "ref": "main",
+      "include": [
+        "CLAUDE.md",
+        "README.md"
+      ],
+      "why": "Example entry. Replace both with your own repositories, then run ./corpus/sync.py."
+    }
+  ]
+}

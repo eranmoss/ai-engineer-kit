@@ -1,0 +1,1 @@
+{"name":"blocked after a cd chain","stdin":{"tool_input":{"command":"cd ~/repo && git add -A && git commit -m x"}},"expect_exit":2,"expect_stdout_contains":["deny"]}

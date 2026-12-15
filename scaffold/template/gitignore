@@ -1,0 +1,17 @@
+node_modules/
+__pycache__/
+.venv/
+dist/
+build/
+
+# Secrets are dev-only mirrors of the vault. The .example file is the committed one.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Personal, per-machine overrides. Never shared, never reviewed.
+CLAUDE.local.md
+.claude/HANDOFF.md
+.claude/settings.local.json

@@ -1,0 +1,13 @@
+{
+  "name": "asks for rm -rf outside temp",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "rm -rf ./dist-old"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_contains": [
+    "ask"
+  ]
+}

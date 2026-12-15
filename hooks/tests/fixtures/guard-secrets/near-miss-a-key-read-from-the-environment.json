@@ -1,0 +1,15 @@
+{
+  "name": "near miss: a key read from the environment",
+  "stdin": {
+    "tool_name": "Write",
+    "tool_input": {
+      "file_path": "client.py",
+      "content": "api_key = os.environ[\"API_KEY\"]\n"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": [
+    "ask",
+    "deny"
+  ]
+}

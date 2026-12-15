@@ -1,0 +1,14 @@
+{
+  "name": "allows node_modules cleanup",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "rm -rf node_modules && npm ci"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": [
+    "ask",
+    "deny"
+  ]
+}

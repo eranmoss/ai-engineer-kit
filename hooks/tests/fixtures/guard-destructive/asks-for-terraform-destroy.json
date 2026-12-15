@@ -1,0 +1,13 @@
+{
+  "name": "asks for terraform destroy",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "terraform destroy -auto-approve"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_contains": [
+    "ask"
+  ]
+}

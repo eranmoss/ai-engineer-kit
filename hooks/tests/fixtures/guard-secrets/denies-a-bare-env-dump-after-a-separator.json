@@ -1,0 +1,13 @@
+{
+  "name": "denies a bare env dump after a separator",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "cd app && env"
+    }
+  },
+  "expect_exit": 2,
+  "expect_stdout_contains": [
+    "deny"
+  ]
+}

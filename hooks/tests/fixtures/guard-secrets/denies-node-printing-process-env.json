@@ -1,0 +1,13 @@
+{
+  "name": "denies node printing process.env",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "node -e \"console.log(process.env)\""
+    }
+  },
+  "expect_exit": 2,
+  "expect_stdout_contains": [
+    "deny"
+  ]
+}

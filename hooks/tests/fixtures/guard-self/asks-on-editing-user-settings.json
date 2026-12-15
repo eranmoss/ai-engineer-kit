@@ -1,0 +1,15 @@
+{
+  "name": "asks on editing user settings",
+  "stdin": {
+    "tool_name": "Edit",
+    "tool_input": {
+      "file_path": "/home/owner/.claude/settings.json",
+      "old_string": "x",
+      "new_string": "{}"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_contains": [
+    "ask"
+  ]
+}

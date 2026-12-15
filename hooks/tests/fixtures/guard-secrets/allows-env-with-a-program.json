@@ -1,0 +1,13 @@
+{
+  "name": "allows env with a program",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "env FOO=1 npm test"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": [
+    "deny"
+  ]
+}

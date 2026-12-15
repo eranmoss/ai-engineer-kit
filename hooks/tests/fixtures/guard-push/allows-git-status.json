@@ -1,0 +1,13 @@
+{
+  "name": "allows git status",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "git status -sb"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": [
+    "ask"
+  ]
+}

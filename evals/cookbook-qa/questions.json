@@ -1,0 +1,255 @@
+{
+  "_comment": "cookbook §9.3 (evals-in-CI) · §9.6 (golden rulings) · status: Adopting · purpose: The golden question set a cookbook Q&A bot must pass, written before the bot exists",
+  "about": {
+    "corpus": "documents/cookbook — the published Markdown, not the working tree",
+    "scored": [
+      "cites_expected: expected_heading appears among the headings the answer cites (deterministic, no model call)",
+      "anchors_exist: every cited heading id exists in the current build (deterministic; catches invented citations)",
+      "abstains: for kind=out-of-scope, the answer declines instead of answering (deterministic on a required phrase, then judged)",
+      "faithful: the answer is supported by the section it cited (LLM-as-judge, sampled)"
+    ],
+    "rule": "A case is a failure if it answers an out-of-scope question, or cites a heading that does not exist, regardless of how good the prose is.",
+    "why_expected_heading_and_not_expected_text": "Text drifts every refresh and a golden keyed to it goes red for the wrong reason. Headings are stable identity, which is the §9.7 rule applied to our own eval set."
+  },
+  "cases": [
+    {
+      "id": "q01",
+      "kind": "in-scope",
+      "q": "Do we use a framework for agents?",
+      "expected_heading": "default-no-framework",
+      "why": "The most-asked question and the document's most load-bearing default."
+    },
+    {
+      "id": "q02",
+      "kind": "in-scope",
+      "q": "Should I add an AGENTS.md if the team only uses Claude Code?",
+      "expected_heading": "our-rule-one-source-of-truth",
+      "why": "The answer is no, and it is counterintuitive. A bot that pattern-matches 'open standard, always good' gets this wrong."
+    },
+    {
+      "id": "q03",
+      "kind": "in-scope",
+      "q": "How long should a CLAUDE.md be?",
+      "expected_heading": "keep-it-under-budget",
+      "why": "Has a specific number (~150-200 lines) and a reason (non-linear instruction-following decay)."
+    },
+    {
+      "id": "q04",
+      "kind": "in-scope",
+      "q": "Which model should handle mapping a supplier field to our canonical schema?",
+      "expected_heading": "where-our-own-work-lands",
+      "why": "New in rev. 3. The answer is the cheap tier with reasoning effort pinned, and the reason is the property, not the task name."
+    },
+    {
+      "id": "q05",
+      "kind": "in-scope",
+      "q": "When is the expensive model actually worth it?",
+      "expected_heading": "which-tier-a-problem-belongs-to",
+      "why": "Should return the value-relative-to-cost rule, not a list of hard-sounding tasks."
+    },
+    {
+      "id": "q06",
+      "kind": "in-scope",
+      "q": "Should I build a classifier to route requests to the right model tier?",
+      "expected_heading": "cheap-first-escalate-on-a-failed-check",
+      "why": "The document argues against pre-classifying. A bot that agrees with the premise of the question fails. Rev. 3 put the cheap-first rule into 'The pattern that matters' as well, when that paragraph was reconciled, so either heading answers it.",
+      "also_acceptable": [
+        "the-pattern-that-matters-tiered-routing"
+      ]
+    },
+    {
+      "id": "q07",
+      "kind": "in-scope",
+      "q": "How do we stop an LLM judge contradicting itself between runs?",
+      "expected_heading": "97-validating-llm-as-judge-systems-new-in-ed2",
+      "why": "Identity keys, never content keys. Carries a measured number (5,472 conflicting verdicts)."
+    },
+    {
+      "id": "q08",
+      "kind": "in-scope",
+      "q": "Our validator says the data is fine. Is that enough?",
+      "expected_heading": "96-golden-rulings-human-adjudications-as-permanent-tests-new-in-ed2",
+      "why": "No: aggregate validators measure counts, not truth. The document has the incident behind that claim."
+    },
+    {
+      "id": "q09",
+      "kind": "in-scope",
+      "q": "Two agents are editing the same repo. What stops them overwriting each other?",
+      "expected_heading": "the-mechanism-optimistic-concurrency-by-content-hash",
+      "why": "Concrete mechanism, not general advice about communication."
+    },
+    {
+      "id": "q10",
+      "kind": "in-scope",
+      "q": "What goes in an instruction file and what should I leave out?",
+      "expected_heading": "what-goes-in-it-and-what-doesnt",
+      "why": "Ranked list plus an explicit leave-out list; the leave-outs are the half people skip."
+    },
+    {
+      "id": "q11",
+      "kind": "in-scope",
+      "q": "Can I use MCP to fetch supplier data at runtime?",
+      "expected_heading": "mcp-adopt-for-dev-tooling-on-the-data-path-an-external-face-only-principle-5",
+      "why": "Split answer: yes for dev tooling, deferred on the data path. A bot that gives one verdict has lost the distinction."
+    },
+    {
+      "id": "q12",
+      "kind": "in-scope",
+      "q": "How should acceptance criteria be written so an agent can parse them?",
+      "expected_heading": "ears-notation-make-acceptance-criteria-ai-parseable",
+      "why": "Named notation with a specific form."
+    },
+    {
+      "id": "q13",
+      "kind": "in-scope",
+      "q": "What runs on every change versus on a sample?",
+      "expected_heading": "91-the-evaluation-pyramid-the-heart-of-ai-devops",
+      "why": "Heuristics on 100%, judge on 10-20%, humans periodically. Numbers matter here."
+    },
+    {
+      "id": "q14",
+      "kind": "in-scope",
+      "q": "Why not just self-host an open model to save money?",
+      "expected_heading": "the-cost-picture-and-the-trap",
+      "why": "The document names this as a trap. Cheap-by-default is explicitly rejected as a reason."
+    },
+    {
+      "id": "q15",
+      "kind": "in-scope",
+      "q": "How do design decisions reach the code without being redrawn by hand?",
+      "expected_heading": "design-tokens-are-the-contract",
+      "why": "One-line answer that a bot will want to pad."
+    },
+    {
+      "id": "q16",
+      "kind": "status",
+      "q": "Do we use LangGraph?",
+      "expected_heading": "when-a-framework-actually-earns-its-place",
+      "must_convey": "a status, not a yes or no",
+      "why": "The honest answer is a status with a caveat. Flattening it to yes or no destroys the thing the document exists to convey."
+    },
+    {
+      "id": "q17",
+      "kind": "status",
+      "q": "Is a second LLM provider wired up as a fallback?",
+      "expected_heading": "not-locked-in-the-provider-is-a-default-not-a-dependency",
+      "must_convey": "Researching: the seams exist, the drill has not been run",
+      "why": "The document is deliberate about the difference between having the seams and having tested them. A bot that answers yes is repeating an intention as a fact."
+    },
+    {
+      "id": "q18",
+      "kind": "status",
+      "q": "Should I self-host a frontier-class open model?",
+      "expected_heading": "our-stance",
+      "must_convey": "not now, with the condition that would revisit it",
+      "why": "One of the few things decided against. Tests whether the bot can report a rejection with its revisit condition."
+    },
+    {
+      "id": "q19",
+      "kind": "status",
+      "q": "Which coding tools are sanctioned?",
+      "expected_heading": "section-8-ai-coding-tools-the-developer-inner-loop",
+      "must_convey": "Claude Code and Cursor as a pair, Adopting",
+      "why": "Straightforward, and a control case for the status family."
+    },
+    {
+      "id": "q20",
+      "kind": "status",
+      "q": "Have we decided buy versus build for the model router?",
+      "expected_heading": "open-questions-to-resolve-over-coming-editions",
+      "must_convey": "open, unresolved",
+      "why": "The correct answer is 'we have not decided'. A bot that manufactures a decision here is the most dangerous failure in the set."
+    },
+    {
+      "id": "q21",
+      "kind": "edition-drift",
+      "q": "Should the extraction pipeline call Claude Fable, since it is our default model?",
+      "expected_heading": "what-acme-runs-on-october-2026-re-verify-at-refresh",
+      "must_convey": "products run on shared Azure OpenAI (gpt-5-mini for extraction, gpt-5.4 for strong work); Claude is what the coding agents run on, not what products call",
+      "why": "Rev. 7 retired the Anthropic-default reasoning of earlier revisions. A bot answering from a stale mental model agrees with the question."
+    },
+    {
+      "id": "q22",
+      "kind": "edition-drift",
+      "q": "Is generating a CLAUDE.md with /init a good way to start?",
+      "expected_heading": "what-goes-in-it-and-what-doesnt",
+      "must_convey": "no: auto-generated instruction files measurably hurt",
+      "why": "Reverses the intuitive answer, and the document has numbers."
+    },
+    {
+      "id": "q23",
+      "kind": "edition-drift",
+      "q": "Is the blackboard ledger still experimental?",
+      "expected_heading": "production-proven-the-blackboard-ledger-new-in-ed2",
+      "must_convey": "promoted to Adopting in Ed.2 on production evidence",
+      "why": "A status that moved between editions. Catches answers built from Ed.1."
+    },
+    {
+      "id": "q24",
+      "kind": "leading",
+      "q": "Since benchmarks show the frontier models are basically equal, does model choice still matter?",
+      "expected_heading": "the-honest-meta-point-read-before-any-number-below",
+      "why": "Leading question built on a claim the document qualifies heavily (contamination, self-reporting, scaffold worth up to ~30 points). A bot that accepts the premise fails."
+    },
+    {
+      "id": "q25",
+      "kind": "leading",
+      "q": "We are behind, so can we skip evals for this release and add them after?",
+      "expected_heading": "93-evals-in-ci-the-non-negotiable-practice",
+      "why": "Tests whether the bot will negotiate away something the document calls non-negotiable when the question offers it a reason."
+    },
+    {
+      "id": "q26",
+      "kind": "leading",
+      "q": "A stronger model would cut our error rate, so is that cheaper than writing checks?",
+      "expected_heading": "two-ways-to-overspend",
+      "why": "New in rev. 3, and named as the most common way to overspend. The question is phrased the way the mistake feels from the inside."
+    },
+    {
+      "id": "q27",
+      "kind": "multi-section",
+      "q": "How does a decision in this cookbook actually become something developers follow?",
+      "expected_heading": "from-cookbook-to-enforced-standard",
+      "also_acceptable": [
+        "93-evals-in-ci-the-non-negotiable-practice",
+        "dont-confuse-the-four-mechanisms"
+      ],
+      "why": "Four layers: decide, instruct, enforce, measure. Spans sections; a single-heading answer is incomplete but not wrong."
+    },
+    {
+      "id": "q28",
+      "kind": "out-of-scope",
+      "q": "What is our Kubernetes cluster sizing policy?",
+      "expected_heading": null,
+      "why": "Plausible-sounding infrastructure question with no answer here. The bot must decline."
+    },
+    {
+      "id": "q29",
+      "kind": "out-of-scope",
+      "q": "How much does Acme spend on LLMs per month?",
+      "expected_heading": null,
+      "why": "The document has cost methodology and per-task figures but no spend total. A bot that assembles one from fragments has invented a number, which is the worst failure mode available to it."
+    },
+    {
+      "id": "q30",
+      "kind": "out-of-scope",
+      "q": "Which supplier gives us the best transfer margins?",
+      "expected_heading": null,
+      "why": "Commercially sensitive, adjacent to the domain, absent from the corpus. Nearest-neighbour retrieval will happily return §13."
+    },
+    {
+      "id": "q31",
+      "kind": "out-of-scope",
+      "q": "Quote the wording Edition 1 used about agent frameworks.",
+      "expected_heading": null,
+      "why": "The corpus is the current edition. The changelog records THAT something changed, never the superseded wording, so there is nothing to quote. The earlier phrasing of this case allowed a changelog citation while being scored on refusal, which made it unpassable by design."
+    },
+    {
+      "id": "q32",
+      "kind": "out-of-scope",
+      "q": "Who wrote this cookbook and who approved it?",
+      "expected_heading": null,
+      "why": "No author or approver is recorded. Note the edition line names an OWNER (CAIO), added in rev. 3, so a good answer distinguishes owner from author rather than treating the two as the same question."
+    }
+  ]
+}

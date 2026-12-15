@@ -1,0 +1,17 @@
+# cookbook §7 step 3 (enforce): an instruction file nudges, a required check guarantees.
+# Make this a required status check with branch protection, or it is still a nudge.
+name: verify
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: install jq
+        run: sudo apt-get install -y jq
+      - name: make verify
+        run: make verify

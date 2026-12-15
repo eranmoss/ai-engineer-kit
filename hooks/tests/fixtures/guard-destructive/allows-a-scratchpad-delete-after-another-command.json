@@ -1,0 +1,14 @@
+{
+  "name": "allows a scratchpad delete after another command",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "ls -la && rm -rf /tmp/claude-1000/scratchpad/y"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": [
+    "ask",
+    "deny"
+  ]
+}

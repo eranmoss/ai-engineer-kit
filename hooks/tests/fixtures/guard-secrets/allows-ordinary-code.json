@@ -1,0 +1,15 @@
+{
+  "name": "allows ordinary code",
+  "stdin": {
+    "tool_name": "Write",
+    "tool_input": {
+      "file_path": "app.ts",
+      "content": "const x = 1;\n"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": [
+    "ask",
+    "deny"
+  ]
+}

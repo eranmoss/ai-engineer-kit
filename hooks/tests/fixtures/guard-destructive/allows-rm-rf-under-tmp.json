@@ -1,0 +1,14 @@
+{
+  "name": "allows rm -rf under /tmp",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "rm -rf /tmp/build-x"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": [
+    "ask",
+    "deny"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "denies a write into the store",
+  "stdin": {
+    "tool_name": "Write",
+    "tool_input": {
+      "file_path": "/home/owner/confidential-store/notes.md",
+      "content": "x"
+    }
+  },
+  "expect_exit": 2,
+  "expect_stdout_contains": [
+    "deny"
+  ]
+}

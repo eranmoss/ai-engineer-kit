@@ -1,0 +1,17 @@
+{
+  "name": "a crash becomes a deny (fails closed)",
+  "stdin": {
+    "tool_name": "Write",
+    "tool_input": {
+      "file_path": "x.ts",
+      "content": "x"
+    }
+  },
+  "expect_exit": 2,
+  "expect_stdout_contains": [
+    "deny"
+  ],
+  "env": {
+    "GUARD_SELFTEST_CRASH": "1"
+  }
+}

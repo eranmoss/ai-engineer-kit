@@ -1,0 +1,1 @@
+{"name":"git commit -a blocked","stdin":{"tool_input":{"command":"git commit -a -m fix"}},"expect_exit":2,"expect_stdout_contains":["deny","modified tracked file"]}

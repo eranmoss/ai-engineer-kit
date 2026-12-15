@@ -1,0 +1,14 @@
+{
+  "name": "near miss: grep for the string rm -rf is not a delete",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "grep -rn \"rm -rf\" docs/"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": [
+    "ask",
+    "deny"
+  ]
+}

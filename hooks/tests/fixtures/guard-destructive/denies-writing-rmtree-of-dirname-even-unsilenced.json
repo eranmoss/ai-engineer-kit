@@ -1,0 +1,15 @@
+{
+  "name": "denies writing rmtree of dirname even unsilenced",
+  "stdin": {
+    "tool_name": "Edit",
+    "tool_input": {
+      "file_path": "sync.py",
+      "old_string": "x",
+      "new_string": "shutil.rmtree(os.path.dirname(tmp))"
+    }
+  },
+  "expect_exit": 2,
+  "expect_stdout_contains": [
+    "deny"
+  ]
+}

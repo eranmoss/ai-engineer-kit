@@ -1,0 +1,13 @@
+{
+  "name": "denies a bash copy out of the store",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "cp -r fixtures/data_templates /tmp/x"
+    }
+  },
+  "expect_exit": 2,
+  "expect_stdout_contains": [
+    "deny"
+  ]
+}

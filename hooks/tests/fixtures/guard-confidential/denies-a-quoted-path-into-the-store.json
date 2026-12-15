@@ -1,0 +1,11 @@
+{
+  "name": "denies a quoted path into the store",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "python3 read.py \"fixtures/data_templates/case-1/rates.xlsx\""
+    }
+  },
+  "expect_exit": 2,
+  "expect_stdout_contains": ["deny"]
+}

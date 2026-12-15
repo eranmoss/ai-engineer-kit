@@ -1,0 +1,13 @@
+{
+  "name": "near miss: a file named confidential-policy is not the store",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "cat docs/confidential-policy.md"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": [
+    "deny"
+  ]
+}

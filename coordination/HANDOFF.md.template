@@ -1,0 +1,16 @@
+<!-- Copy to .claude/HANDOFF.md (git-ignored). Overwrite it; never append.
+     Under 30 lines. State, not history. cookbook §14 · status: Researching · purpose: Bounded state note handed from a session to its successor -->
+
+# Handoff — YYYY-MM-DD
+
+**Goal** — one line. What this session was for.
+
+**State**
+- Done:
+- In flight: *(exact file and function, not "working on the parser")*
+- Untouched:
+
+**Gotchas** — decisions and dead ends only, no narrative.
+- Tried X, broke Y, use Z instead.
+
+**Next step** — one concrete action, specific enough to start without re-deriving anything.

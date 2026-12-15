@@ -1,0 +1,14 @@
+{
+  "name": "denies writing rmtree with ignore_errors",
+  "stdin": {
+    "tool_name": "Write",
+    "tool_input": {
+      "file_path": "sync.py",
+      "content": "import shutil\nshutil.rmtree(os.path.dirname(tmp), ignore_errors=True)\n"
+    }
+  },
+  "expect_exit": 2,
+  "expect_stdout_contains": [
+    "deny"
+  ]
+}

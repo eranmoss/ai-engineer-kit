@@ -1,0 +1,16 @@
+<!-- Copy to your shared bus as LEDGER.md. Append ONLY via append.sh — manual edits
+     are banned because they lose other writers' entries. Status flips are the one
+     in-place edit allowed. cookbook §14 · status: Adopting · purpose: Append-only blackboard ledger for peer agents -->
+
+# Agent ledger
+
+One file, every direction. Entry header: `## [n] YYYY-MM-DD FROM → TO — title`,
+where TO is the agent the requirement is *for* (combinable, e.g. `HUB+UI`).
+Body starts `status: open|answered|closed`. Reply with a new entry (`re: [n]`);
+never edit an old one.
+
+    echo "body" | ./append.sh FROM TO "title"
+    echo "body" | ./append.sh -e <sha256-you-read> FROM TO "title"   # optimistic
+
+The `-e` form aborts if the ledger changed since you read it — re-read and retry.
+A changed hash means stop-and-reconcile, never overwrite.

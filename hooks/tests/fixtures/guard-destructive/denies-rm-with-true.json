@@ -1,0 +1,13 @@
+{
+  "name": "denies rm with || true",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "rm -rf ./x || true"
+    }
+  },
+  "expect_exit": 2,
+  "expect_stdout_contains": [
+    "deny"
+  ]
+}

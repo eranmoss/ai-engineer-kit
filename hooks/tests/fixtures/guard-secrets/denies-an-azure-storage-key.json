@@ -1,0 +1,15 @@
+{
+  "name": "denies an Azure storage key",
+  "stdin": {
+    "tool_name": "Edit",
+    "tool_input": {
+      "file_path": "main.tf",
+      "old_string": "x",
+      "new_string": "AccountKey=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOP0123456789==;"
+    }
+  },
+  "expect_exit": 2,
+  "expect_stdout_contains": [
+    "deny"
+  ]
+}

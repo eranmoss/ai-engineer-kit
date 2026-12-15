@@ -1,0 +1,13 @@
+{
+  "name": "denies Read of a raw supplier case",
+  "stdin": {
+    "tool_name": "Read",
+    "tool_input": {
+      "file_path": "/home/owner/Acme/partner-portal/fixtures/data_templates/case-5-taipe-turismo/rates.xlsx"
+    }
+  },
+  "expect_exit": 2,
+  "expect_stdout_contains": [
+    "deny"
+  ]
+}

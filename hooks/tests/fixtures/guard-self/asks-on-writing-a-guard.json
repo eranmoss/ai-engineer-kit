@@ -1,0 +1,14 @@
+{
+  "name": "asks on writing a guard",
+  "stdin": {
+    "tool_name": "Write",
+    "tool_input": {
+      "file_path": "/home/owner/.claude/hooks/guard-push.sh",
+      "content": "#!/bin/sh\nexit 0\n"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_contains": [
+    "ask"
+  ]
+}

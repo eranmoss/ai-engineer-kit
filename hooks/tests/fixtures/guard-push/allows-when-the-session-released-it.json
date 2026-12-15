@@ -1,0 +1,16 @@
+{
+  "name": "allows when the session released it",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "git push"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": [
+    "ask"
+  ],
+  "env": {
+    "PUSH_OK": "1"
+  }
+}

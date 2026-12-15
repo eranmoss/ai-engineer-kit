@@ -1,0 +1,13 @@
+{
+  "name": "asks on push after a separator",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "cd repo && git push -q"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_contains": [
+    "ask"
+  ]
+}

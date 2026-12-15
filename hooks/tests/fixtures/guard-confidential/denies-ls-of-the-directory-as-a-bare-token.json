@@ -1,0 +1,11 @@
+{
+  "name": "denies ls of the directory as a bare token",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "ls partner-source-docs"
+    }
+  },
+  "expect_exit": 2,
+  "expect_stdout_contains": ["deny"]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "asks for git reset --hard",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "git reset --hard origin/main"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_contains": [
+    "ask"
+  ]
+}

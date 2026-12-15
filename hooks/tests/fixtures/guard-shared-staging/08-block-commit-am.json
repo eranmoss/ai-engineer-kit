@@ -1,0 +1,1 @@
+{"name":"combined -am blocked","stdin":{"tool_input":{"command":"git commit -am fix"}},"expect_exit":2,"expect_stdout_contains":["deny"]}

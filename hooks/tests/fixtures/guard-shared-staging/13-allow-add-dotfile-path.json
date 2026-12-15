@@ -1,0 +1,1 @@
+{"name":"a path starting with dot is not \"dot\"","stdin":{"tool_input":{"command":"git add .github/workflows/ci.yml"}},"expect_exit":0}

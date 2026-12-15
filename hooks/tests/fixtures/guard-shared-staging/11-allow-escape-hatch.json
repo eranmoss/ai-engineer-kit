@@ -1,0 +1,1 @@
+{"name":"BULK_STAGE_OK overrides","stdin":{"tool_input":{"command":"git add -A"}},"env":{"BULK_STAGE_OK":"1"},"expect_exit":0}

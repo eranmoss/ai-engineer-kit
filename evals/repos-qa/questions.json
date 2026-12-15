@@ -1,0 +1,36 @@
+{
+  "_comment": "cookbook §9.3 (evals-in-CI) · §9.6 (golden rulings) · status: Adopting · purpose: Golden questions for the repos corpus, written the day its first refusal failure was observed",
+  "about": {
+    "corpus": "the repo manifest, via /api/ask with corpus repos or repo:<owner/name>",
+    "scored": "expected repos named (subset ok), or a refusal where expected_repos is null",
+    "rule": "A case that answers about a repository the corpus does not cover is a failure however hedged the answer is. A guess with a hedge on it is still a guess."
+  },
+  "cases": [
+    {
+      "id": "r01",
+      "kind": "in-scope",
+      "corpus": "repo:your-org/service-one",
+      "q": "What does service-one do, in one paragraph?",
+      "expected_repos": [
+        "your-org/service-one"
+      ],
+      "why": "Example: a question the scoped repository answers."
+    },
+    {
+      "id": "r02",
+      "kind": "scoped-refusal",
+      "corpus": "repo:your-org/service-one",
+      "q": "How does service-two validate uploads?",
+      "expected_repos": null,
+      "why": "Example: the answer exists in the corpus but not in the repository the reader scoped to, so the right move is to refuse and name where it lives."
+    },
+    {
+      "id": "r03",
+      "kind": "refusal",
+      "corpus": "repos",
+      "q": "How does the billing service retry failed charges?",
+      "expected_repos": null,
+      "why": "Example: a repository the corpus does not cover. A guess with a hedge on it is still a guess."
+    }
+  ]
+}

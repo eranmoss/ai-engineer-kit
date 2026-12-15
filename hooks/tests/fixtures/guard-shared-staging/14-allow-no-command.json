@@ -1,0 +1,1 @@
+{"name":"non-Bash payload ignored","stdin":{"tool_input":{"file_path":"x.md"}},"expect_exit":0}

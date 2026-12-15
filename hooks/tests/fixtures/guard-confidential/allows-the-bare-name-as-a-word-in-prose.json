@@ -1,0 +1,11 @@
+{
+  "name": "allows the bare name as a word in prose",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "append.sh BRD PORTAL \"Data separation: partner-source-docs out of git; the raw cases read through CONFIDENTIAL_STORE\" < /tmp/entry.md"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": ["deny"]
+}

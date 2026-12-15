@@ -1,0 +1,13 @@
+{
+  "name": "allows reading one named variable",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "echo \"$CONFIDENTIAL_STORE\""
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": [
+    "deny"
+  ]
+}

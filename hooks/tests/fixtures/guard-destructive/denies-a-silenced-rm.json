@@ -1,0 +1,13 @@
+{
+  "name": "denies a silenced rm",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "rm -rf /var/data/x 2>/dev/null"
+    }
+  },
+  "expect_exit": 2,
+  "expect_stdout_contains": [
+    "deny"
+  ]
+}

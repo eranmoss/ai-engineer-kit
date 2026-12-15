@@ -1,0 +1,13 @@
+{
+  "name": "denies printenv",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "printenv"
+    }
+  },
+  "expect_exit": 2,
+  "expect_stdout_contains": [
+    "deny"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "denies cat of the store",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "cat ~/confidential-store/supplier-api.pdf"
+    }
+  },
+  "expect_exit": 2,
+  "expect_stdout_contains": [
+    "deny"
+  ]
+}

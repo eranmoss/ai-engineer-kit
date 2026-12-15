@@ -1,0 +1,13 @@
+{
+  "name": "near miss: the word pushed",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "echo \"git pushed already\""
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": [
+    "ask"
+  ]
+}

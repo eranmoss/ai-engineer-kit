@@ -1,0 +1,17 @@
+{
+  "name": "allows a path the repository declared disposable",
+  "stdin": {
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "rm -rf coverage"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": [
+    "ask",
+    "deny"
+  ],
+  "env": {
+    "CLAUDE_PROJECT_DIR": "hooks/tests/fixtures/guard-destructive"
+  }
+}

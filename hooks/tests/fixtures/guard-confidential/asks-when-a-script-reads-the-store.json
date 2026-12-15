@@ -1,0 +1,14 @@
+{
+  "name": "asks when a script reads the store",
+  "stdin": {
+    "tool_name": "Write",
+    "tool_input": {
+      "file_path": "scripts/anonymise.py",
+      "content": "import os\nroot = os.environ['CONFIDENTIAL_STORE']\n"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_contains": [
+    "ask"
+  ]
+}

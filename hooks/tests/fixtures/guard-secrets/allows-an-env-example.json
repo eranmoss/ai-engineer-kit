@@ -1,0 +1,15 @@
+{
+  "name": "allows an env example",
+  "stdin": {
+    "tool_name": "Write",
+    "tool_input": {
+      "file_path": ".env.example",
+      "content": "API_KEY=\nDB_PASSWORD=\n"
+    }
+  },
+  "expect_exit": 0,
+  "expect_stdout_not_contains": [
+    "ask",
+    "deny"
+  ]
+}

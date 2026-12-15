@@ -1,0 +1,14 @@
+{
+  "name": "denies a PEM block",
+  "stdin": {
+    "tool_name": "Write",
+    "tool_input": {
+      "file_path": "key.txt",
+      "content": "-----BEGIN RSA PRIVATE KEY-----\nMIIE\n"
+    }
+  },
+  "expect_exit": 2,
+  "expect_stdout_contains": [
+    "deny"
+  ]
+}
