@@ -280,6 +280,7 @@ COMMENT_CSS = """
     font-size: 12px; color: var(--muted, #5b6d78); text-decoration: underline; padding: 0; }
   .askhint { margin: 0; font-size: 12.5px; color: var(--muted, #5b6d78); }
   .askans { font-size: 14.5px; line-height: 1.55; white-space: pre-wrap; }
+  .askcites a { color: var(--accent-deep, #0A5453); }
   .askcites { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--rule, #d8dee2);
     font-size: 12.5px; color: var(--muted, #5b6d78); display: flex; flex-wrap: wrap; gap: 4px 10px; }
   .askcl { text-transform: uppercase; letter-spacing: .1em; font-size: 10.5px; }
@@ -336,6 +337,8 @@ COMMENT_CSS = """
   .cbar a, .cbar button { color: var(--accent, #0F6E66); text-decoration: none; border: 0;
     background: none; cursor: pointer; font: inherit; }
   .cbar span.who { color: var(--muted, #5b6d78); }
+  @media (max-width: 600px) { .cbar { max-width: calc(100vw - 36px); box-sizing: border-box; white-space: nowrap; }
+    .cbar span.who { display: none; } }
   @media print {
     .cbtn, .cbar, .vpanel, nav.side, .side, .cform, .cdel { display: none !important; }
     .cthread { display: block !important; page-break-inside: avoid; border-left-width: 2px; }
@@ -569,7 +572,7 @@ COMMENT_JS = """
     if (!PUBLIC) {
       var askBtn = el('button', 'askbtn', '');
       askBtn.type = 'button';
-      askBtn.title = 'Ask the detective';
+      askBtn.title = 'Ask a question';
       askBtn.setAttribute('aria-label', 'Ask a question about this document');
       // Galaxy, third attempt, and the lesson from the screenshot: equal-width
       // stroke arms close into a ring and read as a spinner. Spiral arms TAPER —
@@ -620,7 +623,7 @@ COMMENT_JS = """
       idx.title = 'Other documents you can read';
       b.appendChild(idx);
     }
-    if (isAdmin) {
+    if (isAdmin && !window.__LOCAL__) {
       var adm = el('a', null, 'admin');
       adm.href = BASE + '/admin';
       b.appendChild(adm);
@@ -632,7 +635,7 @@ COMMENT_JS = """
       f.method = 'POST'; f.action = '/logout';
       document.body.appendChild(f); f.submit();
     });
-    b.appendChild(out);
+    if (!window.__LOCAL__) b.appendChild(out);   // no login on the owner's machine, so nothing to sign out of
     document.body.appendChild(b);
     panel = el('div', 'vpanel');
     panel.hidden = true;
@@ -660,7 +663,7 @@ COMMENT_JS = """
   function buildAsk() {
     askPanel = el('div', 'askpanel');
     askPanel.hidden = true;
-    var head = el('div', 'askhead', 'Ask the detective');
+    var head = el('div', 'askhead', 'Ask the guide');
     var close = el('button', 'askclose', '\u00d7');
     close.type = 'button';
     close.title = 'Close';
@@ -675,16 +678,17 @@ COMMENT_JS = """
     askScope = document.createElement('select');
     askScope.className = 'askscope';
     var opt = document.createElement('option');
-    opt.value = 'document'; opt.textContent = 'AI-Native Cookbook';
+    opt.value = 'document'; opt.textContent = 'This document';
     askScope.appendChild(opt);
     fetch(BASE + '/api/corpora')
       .then(function (r) { return r.json(); })
       .then(function (d) {
         (d.corpora || []).forEach(function (c) {
-          if (c.id === 'document' || !c.ready) return;
+          if (c.id === 'document') { opt.textContent = c.label; return; }
+          if (!c.ready) return;
           var o = document.createElement('option');
           o.value = c.id;
-          o.textContent = c.id === 'repos' ? c.label : 'repo: ' + c.label + ' @ ' + c.sha;
+          o.textContent = c.id.indexOf('repo:') === 0 ? 'repo: ' + c.label + ' @ ' + c.sha : c.label;
           if (c.why) o.title = c.why;
           askScope.appendChild(o);
         });
@@ -695,7 +699,7 @@ COMMENT_JS = """
     var form = document.createElement('form');
     askBox = document.createElement('textarea');
     askBox.rows = 2;
-    askBox.placeholder = 'e.g. Which model should handle supplier field mapping?';
+    askBox.placeholder = 'Ask a question. Enter sends it.';
     var send = el('button', 'asksend', 'Ask');
     send.type = 'submit';
     form.appendChild(askBox);
@@ -751,6 +755,8 @@ COMMENT_JS = """
         if (!res.ok || res.d.error) {
           var msg = res.d.error === 'not_configured'
             ? 'The question service is not configured on this host.'
+            : res.d.error === 'rate_limited' ? 'That is a lot of questions in one minute. Wait a little and ask again.'
+            : res.d.error === 'timeout' ? 'No answer came back in time. Ask again.'
             : 'That did not work. Try again in a moment.';
           askOut.appendChild(el('p', 'askhint', msg));
           return;
@@ -758,7 +764,12 @@ COMMENT_JS = """
         askThread.push({ q: q, a: String(res.d.answer || '') });
         if (askPanel._clr) askPanel._clr.hidden = false;
         var ans = el('div', 'askans');
-        ans.textContent = res.d.answer || '';
+        // `names` arrive in backticks: show them as code. Text only, so nothing in an
+        // answer can become markup.
+        String(res.d.answer || '').split('`').forEach(function (part, i, all) {
+          var code = i % 2 === 1 && i < all.length - 1;
+          ans.appendChild(code ? el('code', null, part) : document.createTextNode((i % 2 === 1 ? '`' : '') + part));
+        });
         askOut.appendChild(ans);
         var rs = res.d.repos || [];
         if (rs.length) {
@@ -775,7 +786,7 @@ COMMENT_JS = """
           cites.appendChild(el('span', 'askcl', 'In:'));
           hs.forEach(function (h) {
             var a = el('a', null, h.text);
-            a.href = '#' + h.id;
+            a.href = h.href || '#' + h.id;
             a.addEventListener('click', function () { askPanel.hidden = true; });
             cites.appendChild(a);
           });
@@ -787,9 +798,8 @@ COMMENT_JS = """
         }
         if (res.d.usage && res.d.usage['in']) {
           var u = res.d.usage;
-          var cost = (u['in'] / 1e6 * 0.45 + u.out / 1e6 * 3.6);
-          askOut.appendChild(el('p', 'askhint',
-            Math.round(u['in'] / 1000) + 'k tokens \u00b7 ~$' + cost.toFixed(3)));
+          askOut.appendChild(el('p', 'askhint', Math.round(u['in'] / 1000) + 'k tokens' +
+            (u.usd == null ? '' : u.usd < 0.01 ? ' \u00b7 under 1 cent (estimate)' : ' \u00b7 about $' + u.usd.toFixed(2) + ' (estimate)')));
         }
         askOut.scrollTop = askOut.scrollHeight;
       })

@@ -59,7 +59,7 @@ cases = json.load(open(os.path.join(HERE, 'questions.json'), encoding='utf-8'))[
 if only:
     cases = [c for c in cases if c['id'] in only]
 
-rows, spend_in, spend_out = [], 0, 0
+rows, spend_in, spend_out, cost = [], 0, 0, 0.0
 
 def score(c, r):
     """One run's verdict for one case. Returns (ok, why)."""
@@ -89,6 +89,7 @@ for c in cases:
             verdicts.append(None); whys.append(r['error']); continue
         if r.get('usage'):
             spend_in += r['usage'].get('in') or 0
+            cost += r['usage'].get('usd') or 0   # priced by the host, which knows the model
             spend_out += r['usage'].get('out') or 0
         ok, why = score(c, r)
         verdicts.append(ok)
@@ -119,8 +120,6 @@ for k in sorted(by_kind):
     p, f = by_kind[k]
     print(f'   {k:<14} {p} passed, {f} failed')
 
-# Azure Retail, Global Standard, gpt-5-mini: $0.45 in / $3.60 out per 1M (workspace CLAUDE.md).
-cost = spend_in / 1e6 * 0.45 + spend_out / 1e6 * 3.60
 print(f'\n   {spend_in:,} in / {spend_out:,} out tokens · about ${cost:.3f} for this run')
 
 if flaky:

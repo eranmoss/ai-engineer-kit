@@ -109,6 +109,43 @@
         "purpose": "The procedure for writing to the shared ledger without losing a concurrent write"
       }
     ],
+    "9.8": [
+      {
+        "path": "app/build-docs.py",
+        "status": "Adopting",
+        "purpose": "Renders the guide, HOW-I-WORK.md and SUGGESTIONS.md as documents of the app, with comments and questions"
+      },
+      {
+        "path": "checks/README.md",
+        "status": "Adopting",
+        "purpose": "The golden-ruling pattern and where the live implementations are"
+      },
+      {
+        "path": "corpus/docs.py",
+        "status": "Adopting",
+        "purpose": "Dates and ranks a repo's design docs so a repo manifest quotes the current one, and says what it skipped"
+      },
+      {
+        "path": "corpus/map.py",
+        "status": "Adopting",
+        "purpose": "Derives routes, tables, env vars and entrypoints from a checkout, deterministically"
+      },
+      {
+        "path": "corpus/requests.py",
+        "status": "Adopting",
+        "purpose": "Merges the admin's queued corpus requests into sources.json at build time"
+      },
+      {
+        "path": "corpus/sources.json",
+        "status": "Adopting",
+        "purpose": "The declared list of repositories the bot may answer from, and nothing else"
+      },
+      {
+        "path": "corpus/sync.py",
+        "status": "Adopting",
+        "purpose": "Fetches the declared repositories from their remotes and records the sha each file came from"
+      }
+    ],
     "9.3": [
       {
         "path": "checks/doc-parity.py",
@@ -227,43 +264,16 @@
         "purpose": "Audit what a judge accepted, by trying to break it"
       }
     ],
-    "9.8": [
-      {
-        "path": "checks/README.md",
-        "status": "Adopting",
-        "purpose": "The golden-ruling pattern and where the live implementations are"
-      },
-      {
-        "path": "corpus/docs.py",
-        "status": "Adopting",
-        "purpose": "Dates and ranks a repo's design docs so a repo manifest quotes the current one, and says what it skipped"
-      },
-      {
-        "path": "corpus/map.py",
-        "status": "Adopting",
-        "purpose": "Derives routes, tables, env vars and entrypoints from a checkout, deterministically"
-      },
-      {
-        "path": "corpus/requests.py",
-        "status": "Adopting",
-        "purpose": "Merges the admin's queued corpus requests into sources.json at build time"
-      },
-      {
-        "path": "corpus/sources.json",
-        "status": "Adopting",
-        "purpose": "The declared list of repositories the bot may answer from, and nothing else"
-      },
-      {
-        "path": "corpus/sync.py",
-        "status": "Adopting",
-        "purpose": "Fetches the declared repositories from their remotes and records the sha each file came from"
-      }
-    ],
     "2": [
       {
         "path": "corpus/map.py",
         "status": "Adopting",
         "purpose": "Derives routes, tables, env vars and entrypoints from a checkout, deterministically"
+      },
+      {
+        "path": "corpus/model.py",
+        "status": "Adopting",
+        "purpose": "Lets the corpus scripts use the owner's Claude login or an Azure OpenAI key"
       },
       {
         "path": "examples/reasoning-effort.md",

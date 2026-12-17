@@ -21,3 +21,7 @@ __pycache__/
 
 # Staged copy of corpus/manifest for the image build
 /app/corpus-manifest/
+
+# Generated summaries of repositories. Off in the app (ASK_REPOS); rebuild with `bin/cookbook repos`
+/corpus/manifest/
+/corpus/sources.lock.json

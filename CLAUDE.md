@@ -37,6 +37,10 @@ Cross-session messages are in `~/work/agent-bus/LEDGER.md`, its own git reposito
 Nothing here reads a path
 or a resource outside this repo, and it must not start: that separation is the point.
 
+`HOW-I-WORK.md` is the owner's own practice and `SUGGESTIONS.md` the ideas to try. They sit at the
+root because everything in `document/` is served as the cookbook; `app/build-docs.py` makes them pages. On "add a suggestion: ...", add an
+entry there with the next number, the same four fields, and a row in its table.
+
 ## The contract between document and artifacts
 
 **Link, never paste.** The document quotes no artifact. Every artifact declares in its
@@ -53,6 +57,6 @@ before every deploy: a manifest that has fallen behind is a link that lies.
 bin/cookbook status    # on disk, committed, deployed — run this first, every session
 bin/cookbook check     # headers vs manifest, every fixture, the golden set
 bin/cookbook build     # rebuild the manifest and the page
-bin/cookbook serve     # the host on :8099, in-memory store, dev@local / dev
+bin/cookbook serve     # the host on :8099, this machine only, no login; questions use the Claude login
 bin/cookbook ledger    # tail the shared ledger
 ```

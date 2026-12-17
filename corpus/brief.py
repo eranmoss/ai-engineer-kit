@@ -34,16 +34,16 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from scrub import scrub
+import model
 
 REPOS = os.path.join(HERE, 'repos')
 OUT = os.path.join(HERE, 'manifest')
 LOCK = os.path.join(HERE, 'sources.lock.json')
 BUDGET = int(os.environ.get('BRIEF_BUDGET_CHARS', 260000))   # ~65k tokens of documents
 
-ENDPOINT = os.environ.get('AI_CHAT_BULK_ENDPOINT') or os.environ.get('AI_CHAT_ENDPOINT', '')
-KEY = os.environ.get('AI_CHAT_BULK_KEY') or os.environ.get('AI_CHAT_KEY', '')
-MODEL = os.environ.get('AI_CHAT_BULK_MODEL', 'gpt-5-mini')
-API = os.environ.get('AI_CHAT_API_VERSION', '2024-12-01-preview')
+
+POINTS = {'type': 'object', 'required': ['points'], 'properties': {'points': {'type': 'array', 'items': {'type': 'string'}}}}
+BRIEFING = {'type': 'object', 'required': ['markdown'], 'properties': {'markdown': {'type': 'string'}}}
 
 PASS1 = """You are reading ONE document from a repository and pulling out only what a
 new developer joining that repository would need from it.
@@ -120,22 +120,6 @@ def ranked_docs(root):
     return [rel for _, rel in sorted(out, reverse=True)]
 
 
-def ask(system, user):
-    import urllib.request
-    body = json.dumps({
-        'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}],
-        'max_completion_tokens': 4000,
-        'reasoning_effort': 'low',
-        'response_format': {'type': 'json_object'},
-    }).encode()
-    req = urllib.request.Request(
-        f'{ENDPOINT}/openai/deployments/{MODEL}/chat/completions?api-version={API}',
-        data=body, headers={'api-key': KEY, 'Content-Type': 'application/json'})
-    with urllib.request.urlopen(req, timeout=300) as r:
-        d = json.loads(r.read())
-    return json.loads(d['choices'][0]['message']['content']), d.get('usage', {})
-
-
 CITE = re.compile(r'\[([^\]\s]+\.md)\]')
 
 
@@ -195,11 +179,11 @@ def summarise(rel, body):
     """Pass one: points from a single document, in parts, so a 160 KB ledger
     contributes throughout rather than only its first chunk."""
     parts = [body[i:i + 60000] for i in range(0, len(body), 60000)] or ['']
-    points, usage = [], {'prompt_tokens': 0, 'completion_tokens': 0}
+    points, usage = [], {'prompt_tokens': 0, 'completion_tokens': 0, 'usd': 0}
     for n, part in enumerate(parts):
         head = f'{rel}' + (f' (part {n + 1} of {len(parts)})' if len(parts) > 1 else '')
         try:
-            out, u = ask(PASS1, f'===== {head} =====\n{part}')
+            out, u = model.ask(PASS1, f'===== {head} =====\n{part}', POINTS)
         except Exception as err:
             print(f'      pass1 failed on {rel}: {str(err)[:80]}')
             continue
@@ -225,11 +209,11 @@ def run(slug, lock_entry, dry):
         for rel, b in docs[:8]:
             print(f'      would read {rel} ({len(b) // 1024} KB)')
         return 0
-    if not ENDPOINT or not KEY:
-        print('      no AI_CHAT_BULK_ENDPOINT / _KEY in the environment')
+    if not model.READY:
+        print('      no model set up: ASK_PROVIDER=claude, or AI_CHAT_* keys for Azure')
         return 1
 
-    grouped, spend, empty = [], {'prompt_tokens': 0, 'completion_tokens': 0}, []
+    grouped, spend, empty = [], {'prompt_tokens': 0, 'completion_tokens': 0, 'usd': 0}, []
     for rel, body in docs:
         points, u = summarise(rel, body)
         for k in spend:
@@ -239,7 +223,7 @@ def run(slug, lock_entry, dry):
         else:
             empty.append(rel)
 
-    out, u2 = ask(PROMPT, '\n\n'.join(grouped))
+    out, u2 = model.ask(PROMPT, '\n\n'.join(grouped), BRIEFING)
     for k in spend:
         spend[k] += u2.get(k, 0)
     md, dropped, missing, ambiguous, fixed = validate(out.get('markdown', ''), allowed)
@@ -270,9 +254,8 @@ def run(slug, lock_entry, dry):
     path = os.path.join(OUT, slug, 'brief.md')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, 'w', encoding='utf-8').write(header + md.strip() + '\n')
-    cost = spend['prompt_tokens'] / 1e6 * 0.45 + spend['completion_tokens'] / 1e6 * 3.6
     print(f'      wrote {os.path.relpath(path, HERE)} · {spend["prompt_tokens"]:,} in / '
-          f'{spend["completion_tokens"]:,} out · ${cost:.3f}')
+          f'{spend["completion_tokens"]:,} out · ${spend["usd"]:.3f}')
     return 1 if secrets else 0
 
 

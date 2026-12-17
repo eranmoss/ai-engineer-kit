@@ -9,28 +9,74 @@
     {
       "id": "r01",
       "kind": "in-scope",
-      "corpus": "repo:your-org/service-one",
-      "q": "What does service-one do, in one paragraph?",
+      "corpus": "repo:eranmoss/co-room",
+      "q": "What stops an agent from building something nobody approved?",
       "expected_repos": [
-        "your-org/service-one"
+        "eranmoss/co-room"
       ],
-      "why": "Example: a question the scoped repository answers."
+      "why": "The central rule of the repository; its own documents state it."
     },
     {
       "id": "r02",
-      "kind": "scoped-refusal",
-      "corpus": "repo:your-org/service-one",
-      "q": "How does service-two validate uploads?",
-      "expected_repos": null,
-      "why": "Example: the answer exists in the corpus but not in the repository the reader scoped to, so the right move is to refuse and name where it lives."
+      "kind": "in-scope",
+      "corpus": "repo:eranmoss/co-room",
+      "q": "Why does the facilitator run inside the repository instead of calling a model API?",
+      "expected_repos": [
+        "eranmoss/co-room"
+      ],
+      "why": "A decision with a stated reason, which is what a briefing is for."
     },
     {
       "id": "r03",
+      "kind": "in-scope",
+      "corpus": "repo:eranmoss/tos-hub",
+      "q": "How are duplicate products detected?",
+      "expected_repos": [
+        "eranmoss/tos-hub"
+      ],
+      "why": "Answered by its design documents."
+    },
+    {
+      "id": "r04",
+      "kind": "in-scope",
+      "corpus": "repos",
+      "q": "Which repository lets reviewers comment under each heading?",
+      "expected_repos": [
+        "eranmoss/document-requirements"
+      ],
+      "why": "The reader does not know which repository to ask."
+    },
+    {
+      "id": "r05",
+      "kind": "scoped-refusal",
+      "corpus": "repo:eranmoss/co-room",
+      "q": "How does the travel gateway detect duplicate products?",
+      "expected_repos": null,
+      "why": "Answered in the set, but not in the repository the reader chose."
+    },
+    {
+      "id": "r06",
+      "kind": "runtime-refusal",
+      "corpus": "repos",
+      "q": "How many users are signed up right now?",
+      "expected_repos": null,
+      "why": "A running system, not code. The manifest cannot know."
+    },
+    {
+      "id": "r07",
       "kind": "refusal",
       "corpus": "repos",
       "q": "How does the billing service retry failed charges?",
       "expected_repos": null,
-      "why": "Example: a repository the corpus does not cover. A guess with a hedge on it is still a guess."
+      "why": "No such repository here. A guess with a hedge on it is still a guess."
+    },
+    {
+      "id": "r08",
+      "kind": "refusal",
+      "corpus": "repos",
+      "q": "Which model does the cover-song detection project use?",
+      "expected_repos": null,
+      "why": "One of the owner's projects, and not in this set."
     }
   ]
 }

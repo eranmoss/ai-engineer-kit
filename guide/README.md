@@ -1,0 +1,29 @@
+# The AI Development Guide
+
+How to build software with AI, and how to build software that has AI inside it, so that you can tell whether it
+works. Written from systems I have built, and checked against what others have published.
+
+It is in the order you need it. Every chapter has the same parts: the rule, when it applies, how to do it, a real
+example, common mistakes, how to know it worked, and sources.
+
+**For** engineers and small teams who build with AI. You do not need a machine learning background.
+
+| # | Chapter | The question it answers | State |
+|---|---|---|---|
+| 1 | [Evaluation-Driven Systems](01-evaluation-driven-systems.md) | How will we know it works? | Draft |
+| 2 | [Requirements before code](02-requirements-before-code.md) | Are we building the right thing? | Draft |
+| 3 | [Choosing the approach](03-choosing-the-approach.md) | Plain code, one model call, a workflow or an agent? Which model? | Draft |
+| 4 | [Tools and frameworks](04-tools-and-frameworks.md) | Which to use when, and when to use none? | Draft |
+| 5 | [Context, retrieval and memory](05-context-retrieval-and-memory.md) | What does the model need to see? | Draft |
+| 6 | Working with coding agents | How do I direct agents and trust the result? | Planned |
+| 7 | Building evaluations | How do I make test sets, AI judges and automatic checks? | Planned |
+| 8 | Safety and security | What can go wrong, and what stops it? | Planned |
+| 9 | Running it live | What does it cost, how fast is it, and how do I undo a bad release? | Planned |
+| 10 | Designing the user experience | What should people see when the model is unsure or wrong? | Planned |
+| 11 | Checklists, prompts and templates | What can I copy? | Planned |
+
+**Three kinds of statement.** A figure from my own work says what it was measured on. A claim from someone else
+links to them. Anything else is my judgment, and you can disagree with it.
+
+**What goes out of date.** Methods last for years, product names and prices for weeks. Anything tied to a product
+or a price carries the date it was checked.

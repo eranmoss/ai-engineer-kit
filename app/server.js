@@ -497,6 +497,17 @@ app.use(compression());          // the document is ~1 MB of HTML + inline SVG; 
 app.set('trust proxy', true);
 app.use(express.json({ limit: '4mb' }));
 
+// No login on the owner's own machine: COOKBOOK_LOCAL names the owner and every request is
+// theirs. It only holds where nobody else can reach it, so all of these must be true: the
+// server accepts connections from this machine only, the request was not passed on by a
+// tunnel, and it was not sent by some other website open in the same browser.
+const LOCAL_USER = (process.env.COOKBOOK_LOCAL || '').toLowerCase();
+const SELF = /^(https?:\/\/)?(localhost|127\.0\.0\.1)(:\d+)?$/;
+const isLocal = (req) => !!LOCAL_USER && BOOTSTRAP.has(LOCAL_USER) && model.host === '127.0.0.1'
+  && SELF.test(req.headers.host || '') && (!req.headers.origin || SELF.test(req.headers.origin))
+  && req.headers['sec-fetch-site'] !== 'cross-site'
+  && !req.headers['x-forwarded-for'] && !req.headers['x-forwarded-host'];
+
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -505,6 +516,8 @@ app.use((req, res, next) => {
   // question, so requireUser asks it; nothing downstream may trust req.user without it.
   req.user = claim ? claim.user : null;
   req.sessVer = claim ? claim.ver : null;
+  req.local = isLocal(req);
+  if (req.local) req.user = LOCAL_USER;
   next();
 });
 
@@ -535,6 +548,9 @@ app.get('/health', async (_req, res) => {
   } catch {}
   res.json({ ok: true, store: redis ? 'redis' : 'memory', admins: BOOTSTRAP.size, users: managed });
 });
+
+// Where a document opens. On the owner's machine the bare address is the guide's.
+const pathOf = (req, set) => (req.local && set === DEFAULT_SET ? '/?cookbook' : DOCS.get(set).path);
 
 const LOGIN_PAGE = (msg, breakGlass) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -685,6 +701,7 @@ app.post('/logout', express.urlencoded({ extended: false }), async (req, res) =>
 });
 
 async function requireUser(req, res, next) {
+  if (req.local) return next();
   let live = false;
   if (req.user) {
     try {
@@ -899,6 +916,7 @@ const ADMIN_PAGE = `<!doctype html>
   </form>
   <div class="out" id="out"></div>
 
+  <div id="repoSection"${process.env.ASK_REPOS === '1' ? '' : ' hidden'}>
   <h2 style="font-size:17px;margin:38px 0 4px">Ask-bot repositories</h2>
   <p class="sub">What the ask button can be scoped to. Adding queues the repository for the
   next manifest build; it appears in the picker after that build deploys. Only public
@@ -909,6 +927,7 @@ const ADMIN_PAGE = `<!doctype html>
     <button type="submit">Add</button>
   </form>
   <div id="repoList" class="sub">loading…</div>
+  </div>
 
 </div>
 <script>
@@ -1173,10 +1192,10 @@ const ADMIN_PAGE = `<!doctype html>
 // cites ids can be scored without a model: does it cite anything, do the ids exist, is the
 // expected one among them. That is three of the four scored properties in
 // evals/cookbook-qa/ done in plain code. See §9.1: spend the judge only on what is left.
-const AI_ENDPOINT = process.env.AI_CHAT_BULK_ENDPOINT || process.env.AI_CHAT_ENDPOINT || '';
-const AI_KEY = process.env.AI_CHAT_BULK_KEY || process.env.AI_CHAT_KEY || '';
-const AI_MODEL = process.env.AI_CHAT_BULK_MODEL || process.env.AI_CHAT_MODEL || 'gpt-5-mini';
-const AI_API_VERSION = process.env.AI_CHAT_API_VERSION || '2024-12-01-preview';
+// Questions about repositories are off: this app answers about its documents. ASK_REPOS=1 brings
+// the repository corpus back, in the picker and on the admin page.
+const ASK_REPOS = process.env.ASK_REPOS === '1';
+const model = require('./model.js');   // which model answers, and how it is reached
 const ASK_MAX_CHARS = Number(process.env.ASK_MAX_CHARS || 400000);   // ~100k tokens
 
 // The SECOND corpus: the repo manifest. 72 KB describing five repositories' code and
@@ -1250,13 +1269,10 @@ function repoRules(scope) {
     'its documents.',
     '',
     'Rules, in order of importance:',
-    '1. These are the ONLY repositories you know. The organisation has many more (backend, cms,',
-    '   a storefront, and others you have never seen). When the question names a system',
-    '   that is not one of the covered repositories, answered=false and stop, even when a',
-    '   covered repository contains something similar-sounding. Example: asked where the',
-    '   CMS login lives, do NOT point at another repo\'s admin routes as where it is',
-    '   "likely" to live; the CMS is its own repository and you do not have it. A guess',
-    '   with a hedge on it is still a guess.',
+    '1. These are the ONLY repositories you know. The owner has others. When the question names',
+    '   a system that is not one of the covered repositories, answered=false and stop, even',
+    '   when a covered repository contains something similar-sounding. Do not point at another',
+    '   repository as where it is "likely" to live. A guess with a hedge on it is still a guess.',
     '2. The manifest describes the code; it is not the code. For "where is X implemented"',
     '   name the repository and the area, and say the file itself has not been read.',
     '3. Name the repository for every claim, and keep the briefing\'s [source.md] citations',
@@ -1267,23 +1283,10 @@ function repoRules(scope) {
     '5. The manifest describes CODE and DOCUMENTS, never a running system. "Loaded",',
     '   "stored", "active", "live", "in the database", "currently" are runtime words:',
     '   the answer is answered=false, naming the service or database that can know.',
-    '   Domain words collide with code words: in this domain a "route" is usually a transfer',
-    '   origin-destination loaded as DATA, not an HTTP endpoint.',
-    '',
-    'Worked example, follow it exactly:',
-    '  Q: how many routes have we loaded ?',
-    '  A: {"answer": "\'Loaded\' is runtime state, and this manifest only describes code',
-    '     and documents, so it cannot know what is in the running system. Transfer routes',
-    '     live as data in supply-hub\'s database (hub_supply_coverage and the',
-    '     catalogue tables). The hub RUNS LIVE; see Repositories covered for its URL,',
-    '     and ask it, or whoever operates it, for the current count. If you meant HTTP',
-    '     endpoints defined in code, that is a different question I can answer.",',
-    '     "repos": [], "answered": false}',
-    '  When refusing a runtime question, COPY the live service name and its https URL',
-    '  from Repositories covered into the answer verbatim, so the reader can click it.',
-    '  "Ask the operator" with no address is half an answer.',
-    '  Wrong: answering with the 163 HTTP routes from the map. The number is real and the',
-    '  answer is still wrong, because it counts the wrong kind of route.',
+    '   Example: "how many users do we have?" asks about a running system. Say that this',
+    '   manifest only describes code and documents, name the repository and the table that',
+    '   would hold it, and set answered=false with repos empty. When Repositories covered gives',
+    '   a live address for it, copy that address into the answer so the reader can ask it.',
     '',
     'Reply as JSON: {"answer": "...", "repos": ["owner/name", ...], "answered": true|false}.',
     'answered=false means the covered repositories do not answer it; repos then lists',
@@ -1291,10 +1294,10 @@ function repoRules(scope) {
   ].join('\n');
 }
 
-let corpus = null;
-function loadCorpus() {
-  if (corpus) return corpus;
-  const dir = sourceDirFor(DOC_SET);
+const corpusBySet = new Map();
+function loadCorpus(set = DEFAULT_SET) {
+  if (corpusBySet.has(set)) return corpusBySet.get(set);
+  const dir = sourceDirFor(set);
   let text = '';
   let index = [];
   try {
@@ -1309,13 +1312,14 @@ function loadCorpus() {
   // quietly cut in half is worse than one that refuses: it is confidently incomplete, and
   // nothing downstream can tell. This is the line to cross when retrieval becomes real.
   const oversize = text.length > ASK_MAX_CHARS;
-  if (oversize) console.error(`[ask] corpus is ${text.length} chars, over ASK_MAX_CHARS ${ASK_MAX_CHARS} — /api/ask disabled. This is the trigger to add retrieval.`);
-  corpus = { text, index, oversize };
-  return corpus;
+  if (oversize) console.error(`[ask] ${set} is ${text.length} chars, over ASK_MAX_CHARS ${ASK_MAX_CHARS} — /api/ask disabled. This is the trigger to add retrieval.`);
+  const c = { text, index, oversize };
+  corpusBySet.set(set, c);
+  return c;
 }
 
-const ASK_RULES = [
-  'You answer questions about ONE document: the AI-Native Engineering Cookbook.',
+const askRules = (title) => [
+  `You answer questions about ONE document: ${title}.`,
   'The document is given below in full. It is your only source.',
   '',
   'Rules, in order of importance:',
@@ -1326,8 +1330,8 @@ const ASK_RULES = [
   '   Cite the MOST SPECIFIC heading that contains the answer, never the section it',
   '   sits inside. "Section 7" is sixty lines; "Keep it under budget" is the paragraph',
   '   the reader needs. A citation that does not take them to the answer is a gesture.',
-  '3. Where the document gives a STATUS (Adopting, Researching, or something it has decided',
-  '   against), the status is the answer. Do not flatten it into a yes or a no.',
+  '3. Where the document gives a STATUS (for a practice, a guard or an idea), or says it has',
+  '   decided against something, the status is the answer. Do not flatten it into a yes or a no.',
   '4. Do not agree with a premise the document contradicts, however the question is phrased.',
   '5. Be brief. Two or three sentences unless more is genuinely needed.',
   '',
@@ -1337,14 +1341,18 @@ const ASK_RULES = [
 
 // What can be asked about. The UI builds its picker from this, so adding a repo to
 // the corpus adds it to the picker with no UI change.
-app.get('/api/corpora', requireUser, async (_req, res) => {
-  const r = (await loadLiveCorpus()) || loadRepoCorpus();
+// 'document' is the one being read; the others this reader may open follow by name.
+app.get('/api/corpora', requireUser, async (req, res) => {
+  const r = ASK_REPOS ? (await loadLiveCorpus()) || loadRepoCorpus() : { repos: [] };
+  const allowed = await docsAllowed(req.user).catch(() => null);
+  const others = [...DOCS.keys()].filter((d) => d !== req.docSet && (!allowed || allowed.includes(d)));
   res.json({
     corpora: [
-      { id: 'document', label: 'AI-Native Cookbook', ready: !!loadCorpus().text },
+      { id: 'document', label: titleOfSet(req.docSet), ready: !!loadCorpus(req.docSet).text },
+      ...others.map((d) => ({ id: `doc:${d}`, label: titleOfSet(d), ready: !!loadCorpus(d).text })),
       ...r.repos.map((x) => ({ id: `repo:${x.repo}`, label: x.repo.split('/')[1],
                                sha: x.sha, fetched: x.fetched, why: x.why, ready: true })),
-      { id: 'repos', label: 'All repositories', ready: r.repos.length > 0 },
+      ...(ASK_REPOS ? [{ id: 'repos', label: 'All repositories', ready: r.repos.length > 0 }] : []),
     ],
   });
 });
@@ -1377,10 +1385,16 @@ async function recordSpend(usage) {
   }
 }
 
+const answerSchema = (list) => ({
+  type: 'object', additionalProperties: false, required: ['answer', list, 'answered'],
+  properties: { answer: { type: 'string' }, [list]: { type: 'array', items: { type: 'string' } }, answered: { type: 'boolean' } },
+});
+const DOC_ANSWER = answerSchema('headings');
+const REPO_ANSWER = answerSchema('repos');
 app.post('/api/ask', requireUser, requireDoc, async (req, res) => {
   const question = String((req.body && req.body.question) || '').trim().slice(0, 1000);
   if (!question) return res.status(400).json({ error: 'empty' });
-  if (!AI_ENDPOINT || !AI_KEY) return res.status(503).json({ error: 'not_configured' });
+  if (!model.ready) return res.status(503).json({ error: 'not_configured' });
   if (!askAllowed(req.user)) return res.status(429).json({ error: 'rate_limited', retry_in: 60 });
   const which = String((req.body && req.body.corpus) || 'document');
   // A session is several questions, not one. The page sends the recent thread and the
@@ -1396,6 +1410,7 @@ app.post('/api/ask', requireUser, requireDoc, async (req, res) => {
     .flat();
   let system, c;
   if (which === 'repos' || which.startsWith('repo:')) {
+    if (!ASK_REPOS) return res.status(400).json({ error: 'unknown_corpus' });
     const r = (await loadLiveCorpus()) || loadRepoCorpus();
     const scope = which === 'repos'
       ? r.repos
@@ -1410,43 +1425,21 @@ app.post('/api/ask', requireUser, requireDoc, async (req, res) => {
       .join('\n')}`
       + `\n\n## The repo manifest\n\n${body}`;
   } else {
-    c = loadCorpus();
+    const set = which.startsWith('doc:') ? which.slice(4) : req.docSet;
+    if (!DOCS.has(set)) return res.status(400).json({ error: 'unknown_corpus' });
+    if (!(await mayRead(req.user, set))) return res.status(403).json({ error: 'no_access' });
+    c = { ...loadCorpus(set), set };
     if (!c.text) return res.status(503).json({ error: 'no_corpus' });
     if (c.oversize) return res.status(503).json({ error: 'corpus_too_large' });
-    system = `${ASK_RULES}\n\n## Heading index (id | heading)\n${c.index
+    system = `${askRules(titleOfSet(set))}\n\n## Heading index (id | heading)\n${c.index
       .map((h) => `${h.id} | ${h.text}`)
       .join('\n')}\n\n## The document\n\n${c.text}`;
   }
 
   try {
-    const r = await fetch(
-      `${AI_ENDPOINT}/openai/deployments/${AI_MODEL}/chat/completions?api-version=${AI_API_VERSION}`,
-      {
-        method: 'POST',
-        headers: { 'api-key': AI_KEY, 'Content-Type': 'application/json' },
-        // Effort pinned low on purpose. §2 measured a 10x completion-token cut from this on
-        // the cheap tier, and this task is retrieval and quotation, not reasoning.
-        body: JSON.stringify({
-          messages: [{ role: 'system', content: system }, ...history, { role: 'user', content: question }],
-          max_completion_tokens: 1200,
-          reasoning_effort: 'low',
-          response_format: { type: 'json_object' },
-        }),
-        signal: AbortSignal.timeout(60000),
-      }
-    );
-    const data = await r.json();
-    if (!r.ok) {
-      console.error('[ask] upstream', r.status, JSON.stringify(data).slice(0, 300));
-      return res.status(502).json({ error: 'upstream', status: r.status });
-    }
-    let out;
-    try {
-      out = JSON.parse(data.choices[0].message.content);
-    } catch {
-      return res.status(502).json({ error: 'unparseable' });
-    }
-    await recordSpend(data.usage);
+    const { out, usage } = await model.ask({ system, history, question, schema: c.scope ? REPO_ANSWER : DOC_ANSWER });
+    await recordSpend(usage);
+    const spent = { in: usage.prompt_tokens, out: usage.completion_tokens, usd: usage.usd };
     if (c.scope) {
       // Same disposal rule, different identity: a repository outside the asked scope is
       // dropped, so the bot cannot claim coverage the reader did not choose.
@@ -1459,7 +1452,7 @@ app.post('/api/ask', requireUser, requireDoc, async (req, res) => {
       // plain code appends the live services in scope. §9.7 one more time: stop asking
       // the model for what code can guarantee.
       const live = c.scope.filter((x) => x.deployed);
-      if (refused && live.length && !/azurecontainerapps\.io/.test(answerText)) {
+      if (refused && live.length && !live.some((x) => answerText.includes(x.deployed.url))) {
         answerText += '\n\nLive services in this scope:\n' + live
           .map((x) => `- ${x.deployed.app}: ${x.deployed.url}`).join('\n');
       }
@@ -1474,7 +1467,7 @@ app.post('/api/ask', requireUser, requireDoc, async (req, res) => {
         // refusal, whatever the flag says. Same gate the document corpus applies via
         // citations (§9.7: the model proposes, plain code disposes).
         answered: !refused,
-        usage: data.usage ? { in: data.usage.prompt_tokens, out: data.usage.completion_tokens } : null,
+        usage: spent,
       });
     }
     // The model proposes; plain code disposes (§9.7). An id that is not in the index is
@@ -1486,13 +1479,17 @@ app.post('/api/ask', requireUser, requireDoc, async (req, res) => {
     if (dropped) console.warn(`[ask] dropped ${dropped} invented heading id(s)`);
     res.json({
       answer: String(out.answer || '').slice(0, 4000),
-      headings: cited.map((id) => ({ id, text: (c.index.find((h) => h.id === id) || {}).text || id })),
+      headings: cited.map((id) => ({
+        id, text: (c.index.find((h) => h.id === id) || {}).text || id,
+        // a heading in another document needs that document's address, not just the id
+        href: c.set === req.docSet ? `#${id}` : `${pathOf(req, c.set)}#${id}`,
+      })),
       answered: out.answered !== false && cited.length > 0,
-      usage: data.usage ? { in: data.usage.prompt_tokens, out: data.usage.completion_tokens } : null,
+      usage: spent,
     });
   } catch (err) {
     console.error('[ask]', err.message);
-    res.status(502).json({ error: 'ask_failed' });
+    res.status(err.code === 'not_configured' ? 503 : 502).json({ error: err instanceof model.ModelError ? err.code : 'ask_failed' });
   }
 });
 
@@ -1954,10 +1951,12 @@ app.get('/api/docs', requireUser, requireAdmin, async (req, res) => {
 
 app.get('/documents', requireUser, async (req, res) => {
   const allowed = await docsAllowed(req.user).catch(() => null);
-  const mine = [...DOCS.values()].filter((d) => !allowed || allowed.includes(d.set));
+  // the owner's own pages first, the cookbook they came out of last
+  const mine = [...DOCS.values()].filter((d) => !allowed || allowed.includes(d.set))
+    .sort((a, b) => (a.set === DEFAULT_SET) - (b.set === DEFAULT_SET));
   const admin = (await roleOf(req.user).catch(() => null)) === 'admin';
   const rows = mine
-    .map((d) => `<li><a href="${d.path}">${escapeHtml(d.title)}</a> <span class="k">${escapeHtml(d.set)}</span></li>`)
+    .map((d) => `<li><a href="${pathOf(req, d.set)}">${escapeHtml(d.title)}</a> <span class="k">${escapeHtml(d.set)}</span></li>`)
     .join('\n');
   res.type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Documents</title><link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
@@ -1971,16 +1970,32 @@ a{color:#3fb8c4;text-decoration:none;font-size:16px}a:hover{text-decoration:unde
 <ul>${rows || '<li>No documents are shared with you yet.</li>'}</ul></div></body></html>`);
 });
 
+// The page itself. Every document comes through here, so requireDoc decides who reads it;
+// the static files below never serve one. The page learns its own address from BASE.
+const servedPages = new Map();
+app.get('/', requireUser, requireDoc, (req, res) => {
+  // On the owner's machine the bare address opens the guide; the cookbook is at /?cookbook.
+  if (req.local && req.docSet === DEFAULT_SET && DOCS.has('guide') && !('cookbook' in req.query)) return res.redirect('/d/guide');
+  const file = pageFor(req.docSet);
+  if (!file) return res.status(503).type('html').send('<p>No page has been built yet. Run <code>bin/cookbook build</code>.</p>');
+  const key = `${req.docSet}|${req.local}`;
+  if (!servedPages.has(key)) {
+    const base = `<script>window.__COOKBOOK_BASE__=${JSON.stringify(baseFor(req.docSet))};window.__LOCAL__=${req.local}</script>`;
+    servedPages.set(key, fs.readFileSync(file, 'utf8').replace('</head>', () => `${base}</head>`));
+  }
+  res.set('Cache-Control', 'private, no-cache').type('html').send(servedPages.get(key));
+});
+
 app.use(
   requireUser,
   (req, res, next) => {
     if (/\.html?$/i.test(req.path)) return res.status(404).end();   // documents come from their own routes, which check access
     next();
   },
-  express.static(path.join(__dirname, 'public'))
+  express.static(path.join(__dirname, 'public'), { index: false })
 );
 
 if (!SESSION_SECRET) console.error('[auth] COOKBOOK_SESSION_SECRET is empty — sessions will not verify');
 if (!BOOTSTRAP.size) console.error('[auth] COOKBOOK_USERS is empty — no break-glass admin configured');
-app.listen(PORT, () => console.log(`cookbook-host listening on ${PORT}`));
+app.listen(PORT, model.host, () => console.log(`cookbook-host listening on ${model.host || 'every address'}, port ${PORT}; questions answered by ${model.ready ? model.provider : 'nothing yet (no model set up)'}`));
 initStore().catch((err) => console.error('[store] init failed:', err.message));

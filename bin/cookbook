@@ -21,10 +21,11 @@ usage: bin/cookbook <command>
   enforce   install the guards on this machine (sudo bin/cookbook enforce --managed for the managed file)
   sweep     confidential-looking files tracked in any repository of the workspace
             (does NOT score the bot's answers - that is 'eval', it costs money)
-  build     rebuild the manifest and the page
+  build     rebuild the manifest and the pages
   corpus    the admin's queued repo requests (--merge adds them to sources.json)
-  serve     run the host locally on :8099 (in-memory store, no Redis)
-  eval      score the bot against the golden set   ** COSTS MONEY, needs a key **
+  serve     run the host on this machine, :8099; questions use your Claude login
+            (in-memory store: comments are gone when it stops)
+  eval      score the answers on the cookbook test set (needs 'serve' running; cents on Claude)
   ledger    tail the shared agent ledger
 
 Layout:
@@ -65,23 +66,27 @@ case "${1:-}" in
            echo "   (paid) and by the nightly loop after each corpus refresh."
            echo; "$KIT/corpus/tests/run-all.sh"         || rc=1
            echo; "$APP/tests/smoke.sh"                  || rc=1
+           echo; node --test "$APP/tests/ask.test.js"    || rc=1
            exit $rc ;;
-  build)   python3 "$KIT/build-manifest.py" && python3 "$APP/build-page.py" ;;
+  build)   python3 "$KIT/build-manifest.py" && python3 -W ignore "$APP/build-page.py" && python3 "$APP/build-docs.py" ;;
+  repos)   export ASK_PROVIDER="${ASK_PROVIDER:-claude}"
+           "$KIT/corpus/sync.py" && "$KIT/corpus/map.py" && "$KIT/corpus/docs.py" && "$KIT/corpus/brief.py" ;;
   corpus)  shift || true; python3 "$KIT/corpus/requests.py" "$@" ;;
   serve)   [ -d "$APP/node_modules" ] || (cd "$APP" && npm install --omit=dev --no-audit --no-fund)
-           python3 "$KIT/build-manifest.py" >/dev/null && python3 "$APP/build-page.py" >/dev/null
-           # ?owner=1 reveals the password form. The default sign-in emails a link,
-           # and there is no mail wired locally, so without this you cannot get in.
-           echo "  open  http://localhost:8099/login?owner=1"
-           echo "  user  dev@local"
-           echo "  pass  dev"
+           python3 "$KIT/build-manifest.py" >/dev/null && python3 -W ignore "$APP/build-page.py" >/dev/null && python3 "$APP/build-docs.py" >/dev/null
+           # No login: only this machine can connect. The name on your comments comes from this
+           # clone's git settings, not from a tracked file: git config workbook.user you@example.com
+           ME="$(git -C "$KIT" config --get workbook.user | tr 'A-Z' 'a-z')"; ME="${ME:-dev@local}"
+           echo "  open  http://localhost:8099"
            echo
-           cd "$APP" && COOKBOOK_USERS="dev@local:dev" COOKBOOK_SESSION_SECRET=localdev PORT=8099 node server.js ;;
-  eval)    # Deliberately NOT part of `check`. It needs a running host, a model key and
-           # about a dollar, and a gate that costs money on every commit is a gate people
+           cd "$APP" && ASK_PROVIDER="${ASK_PROVIDER:-claude}" ASK_RPM="${ASK_RPM:-60}" COOKBOOK_LOCAL="$ME" COOKBOOK_USERS="$ME:$(head -c 18 /dev/urandom | base64)" COOKBOOK_SESSION_SECRET="$(head -c 24 /dev/urandom | base64)" PORT=8099 node server.js ;;
+  eval)    # Deliberately NOT part of `check`. It needs a running host and a model,
+           # and a gate that costs money on every commit is a gate people
            # route around. check validates that the SET resolves; this scores the bot.
            shift || true
            BASE="${BASE:-http://localhost:8099}" "$KIT/evals/cookbook-qa/run.py" "$@" ;;
+  eval-repos) shift || true
+           BASE="${BASE:-http://localhost:8099}" "$KIT/evals/repos-qa/run.py" "$@" ;;
   ledger)  tail -n "${2:-60}" "$HOME/work/agent-bus/LEDGER.md" ;;
   *)       usage; [ -z "${1:-}" ] && exit 0 || exit 2 ;;
 esac

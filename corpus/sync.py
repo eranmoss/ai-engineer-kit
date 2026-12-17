@@ -16,8 +16,9 @@ Every file lands with the repo, ref, commit sha and fetch time recorded next to 
 answer built from it can say which state of the world it came from. That is §9.8's rule
 about stamped artifacts, applied to the thing the bot reads.
 
-Auth is the workspace credential helper, which fetches a PAT from Key Vault on demand.
-No token is handled, written or logged here.
+Auth is whatever login this repository itself pushes with (its own git credential helper),
+so the corpus can read what its owner can and nothing from another account signed in on the
+same machine. No token is handled, written or logged here.
 """
 import fnmatch
 import json
@@ -34,7 +35,6 @@ SRC = os.path.join(HERE, 'sources.json')
 FILES = os.path.join(HERE, 'files')
 LOCK = os.path.join(HERE, 'sources.lock.json')
 REPOS = os.path.join(HERE, 'repos')
-HELPER = os.path.expanduser('~/.local/bin/git-credential-azkv')
 # Never carried into the manifest, whatever the include patterns say. A file
 # whose whole purpose is to hold credentials has no business in a document
 # describing a repository, and not fetching it beats redacting it later.
@@ -43,16 +43,25 @@ CHECK = '--check' in sys.argv
 DRY = '--dry-run' in sys.argv
 
 
+def own_helper():
+    r = subprocess.run(['git', '-C', HERE, 'config', '--get-all', 'credential.https://github.com.helper'],
+                       capture_output=True, text=True)
+    found = [x for x in r.stdout.splitlines() if x]
+    return found[-1] if found else '!gh auth git-credential'
+
+
 def git(*args, cwd=None):
-    # Two auth paths: the workstation uses the Key Vault credential helper; the nightly
-    # job has no helper and passes GITHUB_TOKEN instead. An inline helper echoes it, so
-    # the token never lands in a URL, an argv, or a file.
+    # Two auth paths: a person's machine uses this repository's own helper; a job has no
+    # helper and passes GITHUB_TOKEN instead. An inline helper echoes it, so the token
+    # never lands in a URL, an argv, or a file.
     if os.environ.get('GITHUB_TOKEN'):
         cred = "!f(){ echo username=x-access-token; echo password=$GITHUB_TOKEN; };f"
     else:
-        cred = f'credential.helper={HELPER}'
-        cred = cred.split('=', 1)[1]
-    r = subprocess.run(('git', '-c', f'credential.helper={cred}') + args,
+        cred = own_helper()
+    # the empty value first drops every other helper on the machine: a second account's
+    # login must not answer for this one
+    key = 'credential.https://github.com.helper'
+    r = subprocess.run(('git', '-c', 'credential.helper=', '-c', f'{key}=', '-c', f'{key}={cred}') + args,
                        cwd=cwd, capture_output=True, text=True)
     if r.returncode:
         raise RuntimeError((r.stderr or r.stdout).strip().splitlines()[-1][:200])

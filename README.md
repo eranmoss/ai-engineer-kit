@@ -1,7 +1,30 @@
-# AI Engineer Kit — v0
+# AI Engineer Workbook
 
-The AI-Native Engineering Cookbook: the doctrine, the artifacts that implement it, and the
-host that serves them.
+**Evaluation-Driven Systems:** decide how the result will be judged, then build it. Coding agents
+made building cheap; knowing whether the result is right is now the work. This repo is how I do it.
+
+- **[The AI Development Guide](guide/README.md)**: the main document. Eleven chapters, from how to judge a
+  result to which tools to use when. Chapters 1 to 5 are drafted.
+- **[HOW-I-WORK.md](HOW-I-WORK.md)**: my own practice. Evaluation first, requirements validated
+  before any code, small steps with proof, and rules for what cannot be undone.
+- **[SUGGESTIONS.md](SUGGESTIONS.md)**: ideas to try next, each with its smallest trial.
+- **The cookbook and its kit**, described below: an earlier process document written for one team, and
+  the scripts that go with it. Its general lessons are moving into the guide, chapter by chapter.
+
+## Read it and ask it
+
+```
+bin/cookbook serve     http://localhost:8099, on this machine only
+bin/cookbook eval      score the answers on the 32-question test set
+```
+
+Every page has comments under its headings and a question box. Questions go through the Claude
+login on the machine, so no key is needed, and they are answered only from the page
+you choose, with a link to where the answer came from. Needs Node 20+, Python 3 with
+`markdown-it-py`, and the `claude` command. A host for other people needs an API key instead:
+see `app/model.js`.
+
+## The cookbook and its kit
 
 The cookbook decides; the kit implements. Every artifact here exists because a cookbook
 section says it should, and every artifact names that section in its header. If you can't
@@ -50,7 +73,6 @@ bin/cookbook   one command for every step that touches the document
 bin/cookbook status    on disk, committed, deployed — run this first
 bin/cookbook check     headers vs manifest, every fixture, the golden set
 bin/cookbook build     rebuild the manifest and the page
-bin/cookbook serve     the host on :8099, in-memory store
 ```
 
 **There is no renderer from the Markdown to `page.html`.** The host serves `page.html`;
