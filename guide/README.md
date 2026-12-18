@@ -15,8 +15,8 @@ example, common mistakes, how to know it worked, and sources.
 | 3 | [Choosing the approach](03-choosing-the-approach.md) | Plain code, one model call, a workflow or an agent? Which model? | Draft |
 | 4 | [Tools and frameworks](04-tools-and-frameworks.md) | Which to use when, and when to use none? | Draft |
 | 5 | [Context, retrieval and memory](05-context-retrieval-and-memory.md) | What does the model need to see? | Draft |
-| 6 | Working with coding agents | How do I direct agents and trust the result? | Planned |
-| 7 | Building evaluations | How do I make test sets, AI judges and automatic checks? | Planned |
+| 6 | [Working with coding agents](06-working-with-coding-agents.md) | How do I direct agents and trust the result? | Draft |
+| 7 | [Building evaluations](07-building-evaluations.md) | How do I make test sets, AI judges and automatic checks? | Draft |
 | 8 | Safety and security | What can go wrong, and what stops it? | Planned |
 | 9 | Running it live | What does it cost, how fast is it, and how do I undo a bad release? | Planned |
 | 10 | Designing the user experience | What should people see when the model is unsure or wrong? | Planned |
