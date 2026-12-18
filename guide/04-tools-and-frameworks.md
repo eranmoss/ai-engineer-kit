@@ -80,14 +80,32 @@ post expects some of the harness to be "absorbed into the model" as models impro
 1. **The evaluation harness comes first.** Without it you cannot tell whether a change to the other one helped
    (chapter 1). It is also the part that nobody can sell you. A tool can run your cases and add up the score. It cannot
    tell you whether the cases are right.
-2. **Take an agent harness that exists.** I use a coding agent as it comes, and add my own layer as plain files: a
-   short rules file, skills, guards and checks (chapters 5 and 6).
+2. **Take an agent harness that exists, and build the level above it.** I do not write the loop inside the coding
+   agent. I build what goes around several of its sessions: a queue, a ledger, guards and a reviewer. The table after
+   this list names them.
 3. **Every part answers a failure that I saw.** A part that cannot name its failure comes out. That is the rule of this
    chapter.
 4. **A sentence asks, code stops.** What must never happen is a guard in code, not a line in a prompt (chapter 8).
 5. **Test the parts again when the model changes.** A newer model may no longer need a part, and may behave worse with
    it (chapters 9 and 11).
 6. **Keep it in files that you own,** so that it moves with you to the next tool.
+
+**The parts of mine.** I run several coding-agent sessions at once. What I built sits one level above the agent: it is
+the harness around a team of sessions.
+
+| Part | Its job in the harness |
+|---|---|
+| A queue | Decides what is built and in what order. [co-room][t-coroom] builds each agreed change in its own working copy, runs the project's check, and hands a failed check's output back for up to two more tries |
+| Several sessions at once | Each session has one repository, or one part that does not depend on the others |
+| A ledger between sessions | Shared memory: who is doing what, in a file that is only added to. A write is thrown away if the file changed while it was being written |
+| Guards in code | Limits: six hooks stop what must never happen, and 70 recorded cases test the hooks themselves (chapter 8) |
+| A reviewer | The check on the builder: a second agent tries to prove the claim false. It reports and never edits. The builder does not approve its own work, and a person decides (chapter 6) |
+
+The reviewer is where the two kinds meet. It is a part of the agent harness, and its work is evaluation.
+
+So one product can have two harnesses around it. The system in [chapter 3](03-choosing-the-approach.md#three-approaches-in-one-system)
+has its own: plain rules, then a cheap model, then a strong one, with a test set that says whether a change helped. The
+table above is the other one: the harness that I build with.
 
 **Why you can build one without a framework.** A focused system needs a loop, a few tools and some limits. That is a
 small amount of code that you understand. A framework earns its place when many people must build in the same way, when
@@ -305,6 +323,7 @@ above go to the page behind each statement. The most useful to read in full:
 [t-anatomy]: https://www.langchain.com/blog/the-anatomy-of-an-agent-harness
 [t-longrun]: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents
 [t-robin]: https://www.langchain.com/blog/second-frontier-of-intelligence
+[t-coroom]: https://github.com/eranmoss/co-room
 [t-openai-dep]: https://developers.openai.com/api/docs/deprecations
 [t-litellm-inc]: https://docs.litellm.ai/blog/security-incident-oct-21-2026
 [t-litellm-chain]: https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain
