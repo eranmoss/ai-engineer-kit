@@ -67,6 +67,8 @@ case "${1:-}" in
            echo "   (paid) and by the nightly loop after each corpus refresh."
            echo; "$KIT/corpus/tests/run-all.sh"         || rc=1
            echo; "$APP/tests/smoke.sh"                  || rc=1
+           # the guide's pages are built, not committed: a fresh clone has none until this runs
+           echo; python3 "$APP/build-docs.py" >/dev/null || rc=1
            echo; node --test "$APP/tests/ask.test.js"    || rc=1
            exit $rc ;;
   build)   python3 "$KIT/build-manifest.py" && python3 -W ignore "$APP/build-page.py" && python3 "$APP/build-docs.py" ;;

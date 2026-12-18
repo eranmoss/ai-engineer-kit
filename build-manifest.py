@@ -53,7 +53,8 @@ PURPOSE = re.compile(r'purpose:\s*(.+?)\s*(?:-->|$)', re.M)   # re.M: a wrapped 
 
 def artifacts():
     for dirpath, dirnames, filenames in os.walk(ROOT):
-        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+        # sorted, so the same tree always writes the same manifest and a build leaves no diff
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
         for name in sorted(filenames):
             rel = os.path.relpath(os.path.join(dirpath, name), ROOT)
             if os.path.splitext(name)[1] not in EXTS:

@@ -109,122 +109,16 @@
         "purpose": "The procedure for writing to the shared ledger without losing a concurrent write"
       }
     ],
-    "9.8": [
+    "4": [
       {
-        "path": "app/build-docs.py",
+        "path": "agents/README.md",
         "status": "Adopting",
-        "purpose": "Renders the guide, HOW-I-WORK.md and SUGGESTIONS.md as documents of the app, with comments and questions"
+        "purpose": "The subagent spec format, and the confidence contract"
       },
       {
-        "path": "checks/README.md",
+        "path": "agents/adversarial-verifier.md",
         "status": "Adopting",
-        "purpose": "The golden-ruling pattern and where the live implementations are"
-      },
-      {
-        "path": "corpus/docs.py",
-        "status": "Adopting",
-        "purpose": "Dates and ranks a repo's design docs so a repo manifest quotes the current one, and says what it skipped"
-      },
-      {
-        "path": "corpus/map.py",
-        "status": "Adopting",
-        "purpose": "Derives routes, tables, env vars and entrypoints from a checkout, deterministically"
-      },
-      {
-        "path": "corpus/requests.py",
-        "status": "Adopting",
-        "purpose": "Merges the admin's queued corpus requests into sources.json at build time"
-      },
-      {
-        "path": "corpus/sources.json",
-        "status": "Adopting",
-        "purpose": "The declared list of repositories the bot may answer from, and nothing else"
-      },
-      {
-        "path": "corpus/sync.py",
-        "status": "Adopting",
-        "purpose": "Fetches the declared repositories from their remotes and records the sha each file came from"
-      }
-    ],
-    "9.3": [
-      {
-        "path": "checks/doc-parity.py",
-        "status": "Adopting",
-        "purpose": "Asserts the two hand-maintained document sources still agree on structure, revision and scale"
-      },
-      {
-        "path": "evals/README.md",
-        "status": "Adopting",
-        "purpose": "Golden sets that gate model-facing features, and the rule that they exist before the feature does"
-      },
-      {
-        "path": "evals/cookbook-qa/check-set.py",
-        "status": "Adopting",
-        "purpose": "Checks every expected heading in the question set still exists in the document"
-      },
-      {
-        "path": "evals/cookbook-qa/questions.json",
-        "status": "Adopting",
-        "purpose": "The golden question set a cookbook Q&A bot must pass, written before the bot exists"
-      },
-      {
-        "path": "evals/cookbook-qa/run.py",
-        "status": "Adopting",
-        "purpose": "Runs the golden questions against a live /api/ask and prints one verdict"
-      },
-      {
-        "path": "evals/repos-qa/questions.json",
-        "status": "Adopting",
-        "purpose": "Golden questions for the repos corpus, written the day its first refusal failure was observed"
-      }
-    ],
-    "9.1": [
-      {
-        "path": "evals/README.md",
-        "status": "Adopting",
-        "purpose": "Golden sets that gate model-facing features, and the rule that they exist before the feature does"
-      },
-      {
-        "path": "evals/cookbook-qa/run.py",
-        "status": "Adopting",
-        "purpose": "Runs the golden questions against a live /api/ask and prints one verdict"
-      }
-    ],
-    "9.6": [
-      {
-        "path": "checks/README.md",
-        "status": "Adopting",
-        "purpose": "The golden-ruling pattern and where the live implementations are"
-      },
-      {
-        "path": "evals/cookbook-qa/check-set.py",
-        "status": "Adopting",
-        "purpose": "Checks every expected heading in the question set still exists in the document"
-      },
-      {
-        "path": "evals/cookbook-qa/questions.json",
-        "status": "Adopting",
-        "purpose": "The golden question set a cookbook Q&A bot must pass, written before the bot exists"
-      },
-      {
-        "path": "evals/repos-qa/questions.json",
-        "status": "Adopting",
-        "purpose": "Golden questions for the repos corpus, written the day its first refusal failure was observed"
-      },
-      {
-        "path": "examples/aggregates-lie.md",
-        "status": "Adopting",
-        "purpose": "Real output — a validator reporting OK over a registry full of known-wrong facts"
-      },
-      {
-        "path": "prompts/capture-golden.md",
-        "status": "Adopting",
-        "purpose": "Turn a bug you just found into a permanent test, before fixing it"
-      },
-      {
-        "path": "skills/golden-ruling/SKILL.md",
-        "status": "Adopting",
-        "purpose": "The procedure for converting a human ruling into the cheapest check that can catch its class"
+        "purpose": "Tries to refute a finding before it is acted on"
       }
     ],
     "9.7": [
@@ -264,84 +158,41 @@
         "purpose": "Audit what a judge accepted, by trying to break it"
       }
     ],
-    "2": [
+    "9.8": [
+      {
+        "path": "app/build-docs.py",
+        "status": "Adopting",
+        "purpose": "Renders the guide, HOW-I-WORK.md and SUGGESTIONS.md as documents of the app, with comments and questions"
+      },
+      {
+        "path": "checks/README.md",
+        "status": "Adopting",
+        "purpose": "The golden-ruling pattern and where the live implementations are"
+      },
+      {
+        "path": "corpus/docs.py",
+        "status": "Adopting",
+        "purpose": "Dates and ranks a repo's design docs so a repo manifest quotes the current one, and says what it skipped"
+      },
       {
         "path": "corpus/map.py",
         "status": "Adopting",
         "purpose": "Derives routes, tables, env vars and entrypoints from a checkout, deterministically"
       },
       {
-        "path": "corpus/model.py",
+        "path": "corpus/requests.py",
         "status": "Adopting",
-        "purpose": "Lets the corpus scripts use the owner's Claude login or an Azure OpenAI key"
+        "purpose": "Merges the admin's queued corpus requests into sources.json at build time"
       },
       {
-        "path": "examples/reasoning-effort.md",
+        "path": "corpus/sources.json",
         "status": "Adopting",
-        "purpose": "Measured — one parameter, 10x the output tokens, and a failure mode it also removed"
-      }
-    ],
-    "14": [
-      {
-        "path": "coordination/HANDOFF.md.template",
-        "status": "Researching",
-        "purpose": "Bounded state note handed from a session to its successor"
+        "purpose": "The declared list of repositories the bot may answer from, and nothing else"
       },
       {
-        "path": "coordination/LEDGER.md.template",
+        "path": "corpus/sync.py",
         "status": "Adopting",
-        "purpose": "Append-only blackboard ledger for peer agents"
-      },
-      {
-        "path": "coordination/README.md",
-        "status": "Adopting",
-        "purpose": "The ledger (agents at one time) and the handoff note (one agent over time)"
-      },
-      {
-        "path": "hooks/guard-shared-staging.sh",
-        "status": "Adopting",
-        "purpose": "Blocks bulk git staging in repos several sessions share"
-      },
-      {
-        "path": "prompts/work-the-ledger.md",
-        "status": "Adopting",
-        "purpose": "Cold-start prompt that teaches a session the shared ledger before it can damage it"
-      },
-      {
-        "path": "skills/ledger-entry/SKILL.md",
-        "status": "Adopting",
-        "purpose": "The procedure for writing to the shared ledger without losing a concurrent write"
-      }
-    ],
-    "4.7": [
-      {
-        "path": "prompts/fan-out-audit.md",
-        "status": "Adopting",
-        "purpose": "Audit a system you no longer trust, with parallel reviewers"
-      }
-    ],
-    "9": [
-      {
-        "path": "examples/README.md",
-        "status": "Adopting",
-        "purpose": "Real incidents with real output, in place of description"
-      },
-      {
-        "path": "scaffold/template/verify.sh",
-        "status": "Adopting",
-        "purpose": "The make verify a scaffolded repo is born with: one line per layer, one verdict"
-      }
-    ],
-    "4": [
-      {
-        "path": "agents/README.md",
-        "status": "Adopting",
-        "purpose": "The subagent spec format, and the confidence contract"
-      },
-      {
-        "path": "agents/adversarial-verifier.md",
-        "status": "Adopting",
-        "purpose": "Tries to refute a finding before it is acted on"
+        "purpose": "Fetches the declared repositories from their remotes and records the sha each file came from"
       }
     ],
     "9.9": [
@@ -376,11 +227,160 @@
         "purpose": "Refuses a write that puts a key-shaped string into a file; asks on the medium-confidence shapes"
       }
     ],
+    "9.6": [
+      {
+        "path": "checks/README.md",
+        "status": "Adopting",
+        "purpose": "The golden-ruling pattern and where the live implementations are"
+      },
+      {
+        "path": "evals/cookbook-qa/check-set.py",
+        "status": "Adopting",
+        "purpose": "Checks every expected heading in the question set still exists in the document"
+      },
+      {
+        "path": "evals/cookbook-qa/questions.json",
+        "status": "Adopting",
+        "purpose": "The golden question set a cookbook Q&A bot must pass, written before the bot exists"
+      },
+      {
+        "path": "evals/repos-qa/questions.json",
+        "status": "Adopting",
+        "purpose": "Golden questions for the repos corpus, written the day its first refusal failure was observed"
+      },
+      {
+        "path": "examples/aggregates-lie.md",
+        "status": "Adopting",
+        "purpose": "Real output — a validator reporting OK over a registry full of known-wrong facts"
+      },
+      {
+        "path": "prompts/capture-golden.md",
+        "status": "Adopting",
+        "purpose": "Turn a bug you just found into a permanent test, before fixing it"
+      },
+      {
+        "path": "skills/golden-ruling/SKILL.md",
+        "status": "Adopting",
+        "purpose": "The procedure for converting a human ruling into the cheapest check that can catch its class"
+      }
+    ],
+    "9.3": [
+      {
+        "path": "checks/doc-parity.py",
+        "status": "Adopting",
+        "purpose": "Asserts the two hand-maintained document sources still agree on structure, revision and scale"
+      },
+      {
+        "path": "evals/README.md",
+        "status": "Adopting",
+        "purpose": "Golden sets that gate model-facing features, and the rule that they exist before the feature does"
+      },
+      {
+        "path": "evals/cookbook-qa/check-set.py",
+        "status": "Adopting",
+        "purpose": "Checks every expected heading in the question set still exists in the document"
+      },
+      {
+        "path": "evals/cookbook-qa/questions.json",
+        "status": "Adopting",
+        "purpose": "The golden question set a cookbook Q&A bot must pass, written before the bot exists"
+      },
+      {
+        "path": "evals/cookbook-qa/run.py",
+        "status": "Adopting",
+        "purpose": "Runs the golden questions against a live /api/ask and prints one verdict"
+      },
+      {
+        "path": "evals/repos-qa/questions.json",
+        "status": "Adopting",
+        "purpose": "Golden questions for the repos corpus, written the day its first refusal failure was observed"
+      }
+    ],
+    "14": [
+      {
+        "path": "coordination/HANDOFF.md.template",
+        "status": "Researching",
+        "purpose": "Bounded state note handed from a session to its successor"
+      },
+      {
+        "path": "coordination/LEDGER.md.template",
+        "status": "Adopting",
+        "purpose": "Append-only blackboard ledger for peer agents"
+      },
+      {
+        "path": "coordination/README.md",
+        "status": "Adopting",
+        "purpose": "The ledger (agents at one time) and the handoff note (one agent over time)"
+      },
+      {
+        "path": "hooks/guard-shared-staging.sh",
+        "status": "Adopting",
+        "purpose": "Blocks bulk git staging in repos several sessions share"
+      },
+      {
+        "path": "prompts/work-the-ledger.md",
+        "status": "Adopting",
+        "purpose": "Cold-start prompt that teaches a session the shared ledger before it can damage it"
+      },
+      {
+        "path": "skills/ledger-entry/SKILL.md",
+        "status": "Adopting",
+        "purpose": "The procedure for writing to the shared ledger without losing a concurrent write"
+      }
+    ],
+    "2": [
+      {
+        "path": "corpus/map.py",
+        "status": "Adopting",
+        "purpose": "Derives routes, tables, env vars and entrypoints from a checkout, deterministically"
+      },
+      {
+        "path": "corpus/model.py",
+        "status": "Adopting",
+        "purpose": "Lets the corpus scripts use the owner's Claude login or an Azure OpenAI key"
+      },
+      {
+        "path": "examples/reasoning-effort.md",
+        "status": "Adopting",
+        "purpose": "Measured — one parameter, 10x the output tokens, and a failure mode it also removed"
+      }
+    ],
+    "9.1": [
+      {
+        "path": "evals/README.md",
+        "status": "Adopting",
+        "purpose": "Golden sets that gate model-facing features, and the rule that they exist before the feature does"
+      },
+      {
+        "path": "evals/cookbook-qa/run.py",
+        "status": "Adopting",
+        "purpose": "Runs the golden questions against a live /api/ask and prints one verdict"
+      }
+    ],
+    "9": [
+      {
+        "path": "examples/README.md",
+        "status": "Adopting",
+        "purpose": "Real incidents with real output, in place of description"
+      },
+      {
+        "path": "scaffold/template/verify.sh",
+        "status": "Adopting",
+        "purpose": "The make verify a scaffolded repo is born with: one line per layer, one verdict"
+      }
+    ],
     "9.5": [
       {
         "path": "hooks/guard-secrets.sh",
         "status": "Adopting",
         "purpose": "Refuses a write that puts a key-shaped string into a file; asks on the medium-confidence shapes"
+      }
+    ],
+    "4.7": [
+      {
+        "path": "prompts/fan-out-audit.md",
+        "status": "Adopting",
+        "purpose": "Audit a system you no longer trust, with parallel reviewers"
       }
     ]
   }

@@ -1198,7 +1198,7 @@ A value that must be looked at (a wrongly parsed price) goes to a file a person 
 3. **Layer B on `partner-portal`**, the most disciplined repository: `kit-verify` required, direct pushes blocked, the trailer check, the Action. Then every other repository by scaffold, which from then on is the only way a repository starts.
 4. **Layer C**: the drift report in the nightly, the channels, the routines.
 
-What stops claiming to be binding: model choice, "Required" statuses, `plan.md` as a ritual. **Status:** the design → **proposed** (this appendix is the review copy). Layer A is wired on one machine since 8 October (five guards, 70 fixtures, `bin/cookbook enforce`, the managed file installed 9 October; the sandbox's read deny on the store configured and off until its dependencies are installed); layers B and C are not wired yet, and the next refresh reports which landed.
+What stops claiming to be binding: model choice, "Required" statuses, `plan.md` as a ritual. **Status:** the design → **proposed** (this appendix is the review copy). Layer A is wired on one machine since 8 October (five guards, 70 fixtures, `bin/cookbook enforce`, the managed file installed 9 October and absent when the machine was read on 18 December; the sandbox's read deny on the store configured and off until its dependencies are installed); layers B and C are not wired yet, and the next refresh reports which landed.
 
 ---
 
