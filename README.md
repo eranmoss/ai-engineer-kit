@@ -4,7 +4,7 @@
 made building cheap; knowing whether the result is right is now the work. This repo is how I do it.
 
 - **[The AI Development Guide](guide/README.md)**: the main document. Eleven chapters, from how to judge a
-  result to which tools to use when. Chapters 1 to 9 are drafted.
+  result to which tools to use when. Chapters 1 to 10 are drafted.
 - **[HOW-I-WORK.md](HOW-I-WORK.md)**: my own practice. Evaluation first, requirements validated
   before any code, small steps with proof, and rules for what cannot be undone.
 - **[SUGGESTIONS.md](SUGGESTIONS.md)**: ideas to try next, each with its smallest trial.
