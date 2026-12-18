@@ -1,0 +1,19 @@
+The written content of this repository is licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0):
+
+  guide/
+  document/
+  HOW-I-WORK.md
+  SUGGESTIONS.md
+  examples/
+
+Copyright (c) 2026 Eran Moss
+
+You may share and adapt this material for any purpose, including commercially,
+as long as you give appropriate credit (name Eran Moss and link to this
+repository), provide a link to the license, and indicate if changes were made.
+
+Full license: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Everything else (code, scripts, hooks, tests, configuration) is under the MIT
+License in LICENSE.

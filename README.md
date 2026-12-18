@@ -142,3 +142,8 @@ you know which parts have been under load and which have not.
 fresh, because §7 specified them and nothing here implemented them. They are exercised by
 their own fixtures and by scaffolding throwaway repos, which is not the same as having run
 in production. Treat them as v0 until a real repo has been born from them.
+
+## Licence
+
+The writing (`guide/`, `document/`, `HOW-I-WORK.md`, `SUGGESTIONS.md`, `examples/`) is
+[CC BY 4.0](LICENSE-DOCS): share or adapt it, and credit Eran Moss. The code is [MIT](LICENSE).
