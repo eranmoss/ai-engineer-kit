@@ -226,7 +226,7 @@ Answer               |                          |
 Not sure             |                          |
 No answer            |                          |
 Wrong, found later   |                          |
-Asking permission    |                          |
+Asks before it acts  |                          |
 Slow / down / limit  |                          |
 
 How doubt is shown, and what it is tied to:

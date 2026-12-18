@@ -250,15 +250,16 @@ System:
 It reads (and who can write there):
 It can see:
 It can do:
-Of those, cannot be undone:
-All three in one session?  yes / no    If yes, who approves:
+Of those, cannot be undone (count money spent):
+Outside text, private data and a way out in one session?  yes / no
+  If yes, who approves:
 For each action that cannot be undone:
   action | stopped by: sentence / person / code / nothing to use | tested on
 Keys it holds, and the worst each one can do:
 Limits: money __  calls __  time __
 Sandbox: files on/off   network on/off   checked on:
 Planted-text test: obeyed __ of __, on:
-Guards read from the settings on:
+Guards compared with the live settings on:
 Still open, and who accepted it:
 ```
 

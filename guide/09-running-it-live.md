@@ -239,8 +239,8 @@ System:                              Who is told when it breaks:
 Live versions: model / prompt / tools / judge
 Cost:  one task __   one day __   cap __   at the cap it: stops / goes cheaper
 Speed: middle __   slowest tenth __   time limit __
-Quality: __ of __ sampled answers passed, on __
-Daily questions: __ of them, at __, alarm goes to __
+Quality: __ of __ sampled live answers passed, on __
+Daily check: __ fixed questions, run at __, alarm goes to __
 If the model is down, the user sees:
 If the budget is reached:
 To go back: which switch, who, how long. Last tried on:
