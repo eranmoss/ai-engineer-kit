@@ -23,9 +23,10 @@ usage: bin/cookbook <command>
             (does NOT score the bot's answers - that is 'eval', it costs money)
   build     rebuild the manifest and the pages
   corpus    the admin's queued repo requests (--merge adds them to sources.json)
-  serve     run the host on this machine, :8099; questions use your Claude login
+  serve     run the host on this machine, :8099; the chat is off unless you start it with ASK=1,
+            and then questions use your Claude login
             (in-memory store: comments are gone when it stops)
-  eval      score the answers on the cookbook test set (needs 'serve' running; cents on Claude)
+  eval      score the answers on the cookbook test set (needs 'ASK=1 bin/cookbook serve' running; cents on Claude)
   ledger    tail the shared agent ledger
 
 Layout:

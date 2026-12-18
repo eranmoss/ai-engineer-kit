@@ -29,5 +29,9 @@ links to them. Anything else is my judgment, and you can disagree with it.
 the part that tells you whether it works. This guide is about building both.
 [Chapter 4](04-tools-and-frameworks.md#what-a-harness-is) says what the word means and how I approach it.
 
+**The chat in the examples.** Chapters 7 to 11 measure a small chat that answers questions about this workbook. It is
+switched off, because the guide is the point. Its code and its test set are still in the repository, so the figures can
+be checked.
+
 **What goes out of date.** Methods last for years, product names and prices for weeks. Anything tied to a product
 or a price carries the date it was checked.

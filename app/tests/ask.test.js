@@ -39,7 +39,7 @@ test.before(async () => {
   server = spawn(process.execPath, ['server.js'], {
     cwd: APP, stdio: ['ignore', 'pipe', 'inherit'],
     env: { ...process.env, PORT, COOKBOOK_USERS: 'dev@local:dev', COOKBOOK_SESSION_SECRET: 'test', REDIS_URL: '', AI_CHAT_KEY: 'never-pass-this-on',
-      ASK_PROVIDER: 'claude', ASK_CLAUDE_BIN: fake, ASK_TIMEOUT_MS: '1500', ASK_RPM: '50' },
+      ASK: '1', ASK_PROVIDER: 'claude', ASK_CLAUDE_BIN: fake, ASK_TIMEOUT_MS: '1500', ASK_RPM: '50' },
   });
   let out = '';
   server.stdout.on('data', (d) => { out += d; });
@@ -122,4 +122,24 @@ test('the model gets no tools, no settings and none of the app\'s secrets', asyn
 test('a failed or silent model says so instead of hanging', async () => {
   assert.deepEqual(await ask('', { question: 'FAIL' }), { status: 502, d: { error: 'upstream' } });
   assert.deepEqual(await ask('', { question: 'HANG' }), { status: 502, d: { error: 'timeout' } });
+});
+
+test('the chat is off unless the host was started with ASK=1', async () => {
+  const port = PORT - 1, base = `http://127.0.0.1:${port}`;
+  const off = spawn(process.execPath, ['server.js'], {
+    cwd: APP, stdio: ['ignore', 'pipe', 'inherit'],
+    env: { ...process.env, PORT: port, COOKBOOK_USERS: 'dev@local:dev', COOKBOOK_SESSION_SECRET: 'test', REDIS_URL: '', ASK: '',
+      ASK_PROVIDER: 'claude', ASK_CLAUDE_BIN: fake },
+  });
+  try {
+    let out = '';
+    off.stdout.on('data', (d) => { out += d; });
+    for (let i = 0; i < 80 && !out.includes('listening'); i++) await new Promise((r) => setTimeout(r, 100));
+    const login = await fetch(`${base}/login`, { method: 'POST', redirect: 'manual', body: new URLSearchParams({ username: 'dev@local', password: 'dev' }) });
+    const headers = { cookie: login.headers.get('set-cookie').split(';')[0], 'content-type': 'application/json' };
+    const r = await fetch(`${base}/api/ask`, { method: 'POST', headers, body: JSON.stringify({ question: 'What is the gate?' }) });
+    assert.equal(r.status, 404);
+    assert.deepEqual(await r.json(), { error: 'off' });
+    assert.match(await (await fetch(`${base}/`, { headers })).text(), /window\.__ASK__=false/, 'the page must not offer the button');
+  } finally { off.kill(); }
 });

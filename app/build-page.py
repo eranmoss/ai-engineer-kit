@@ -587,7 +587,7 @@ COMMENT_JS = """
         '<path d="M19.5 1.9 Q19.5 5.5 23.1 5.5 Q19.5 5.5 19.5 9.1 Q19.5 5.5 15.9 5.5 Q19.5 5.5 19.5 1.9 Z" fill="#6C5CE7"/>' +
         '</svg>';
       askBtn.addEventListener('click', toggleAsk);
-      b.appendChild(askBtn);
+      if (window.__ASK__) b.appendChild(askBtn);   // set by the host; off unless it was started with ASK=1
       countEl = el('button', 'clink', '');
       countEl.type = 'button';
       countEl.title = 'All comments';

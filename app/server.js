@@ -1195,6 +1195,8 @@ const ADMIN_PAGE = `<!doctype html>
 // Questions about repositories are off: this app answers about its documents. ASK_REPOS=1 brings
 // the repository corpus back, in the picker and on the admin page.
 const ASK_REPOS = process.env.ASK_REPOS === '1';
+// The chat is off unless asked for: the documents are the product, and a closed route cannot spend.
+const ASK_ON = process.env.ASK === '1';
 const model = require('./model.js');   // which model answers, and how it is reached
 const ASK_MAX_CHARS = Number(process.env.ASK_MAX_CHARS || 400000);   // ~100k tokens
 
@@ -1392,6 +1394,7 @@ const answerSchema = (list) => ({
 const DOC_ANSWER = answerSchema('headings');
 const REPO_ANSWER = answerSchema('repos');
 app.post('/api/ask', requireUser, requireDoc, async (req, res) => {
+  if (!ASK_ON) return res.status(404).json({ error: 'off' });
   const question = String((req.body && req.body.question) || '').trim().slice(0, 1000);
   if (!question) return res.status(400).json({ error: 'empty' });
   if (!model.ready) return res.status(503).json({ error: 'not_configured' });
@@ -1980,7 +1983,7 @@ app.get('/', requireUser, requireDoc, (req, res) => {
   if (!file) return res.status(503).type('html').send('<p>No page has been built yet. Run <code>bin/cookbook build</code>.</p>');
   const key = `${req.docSet}|${req.local}`;
   if (!servedPages.has(key)) {
-    const base = `<script>window.__COOKBOOK_BASE__=${JSON.stringify(baseFor(req.docSet))};window.__LOCAL__=${req.local}</script>`;
+    const base = `<script>window.__COOKBOOK_BASE__=${JSON.stringify(baseFor(req.docSet))};window.__LOCAL__=${req.local};window.__ASK__=${ASK_ON}</script>`;
     servedPages.set(key, fs.readFileSync(file, 'utf8').replace('</head>', () => `${base}</head>`));
   }
   res.set('Cache-Control', 'private, no-cache').type('html').send(servedPages.get(key));
