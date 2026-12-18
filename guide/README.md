@@ -18,7 +18,7 @@ example, common mistakes, how to know it worked, and sources.
 | 6 | [Working with coding agents](06-working-with-coding-agents.md) | How do I direct agents and trust the result? | Draft |
 | 7 | [Building evaluations](07-building-evaluations.md) | How do I make test sets, AI judges and automatic checks? | Draft |
 | 8 | [Safety and security](08-safety-and-security.md) | What can go wrong, and what stops it? | Draft |
-| 9 | Running it live | What does it cost, how fast is it, and how do I undo a bad release? | Planned |
+| 9 | [Running it live](09-running-it-live.md) | What does it cost, how fast is it, and how do I undo a bad release? | Draft |
 | 10 | Designing the user experience | What should people see when the model is unsure or wrong? | Planned |
 | 11 | Checklists, prompts and templates | What can I copy? | Planned |
 
