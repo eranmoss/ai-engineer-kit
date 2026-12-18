@@ -98,7 +98,7 @@ the harness around a team of sessions.
 | A queue | Decides what is built and in what order. [co-room][t-coroom] builds each agreed change in its own working copy, runs the project's check, and hands a failed check's output back for up to two more tries |
 | Several sessions at once | Each session has one repository, or one part that does not depend on the others |
 | A ledger between sessions | Shared memory: who is doing what, in a file that is only added to. A write is thrown away if the file changed while it was being written |
-| Guards in code | Limits: six hooks stop what must never happen, and 70 recorded cases test the hooks themselves (chapter 8) |
+| Guards in code | Limits: six hooks for what must never happen, with 70 recorded cases that test the hooks themselves. Five are connected on my machine today (chapter 8) |
 | A reviewer | The check on the builder: a second agent tries to prove the claim false. It reports and never edits. The builder does not approve its own work, and a person decides (chapter 6) |
 
 The reviewer is where the two kinds meet. It is a part of the agent harness, and its work is evaluation.

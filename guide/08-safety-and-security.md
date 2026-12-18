@@ -181,7 +181,8 @@ The chat wrote the other two addresses without "http://". A wider pattern caught
 117 other answers. Still open: the page sends no content security policy, so the plain-text guard has no second layer.
 
 **Then the same question about my own machine.** On 17 December 2026 the state of my ten guards was read from the
-settings, not from the document that lists them. Four were off: the sandbox was not installed, two checks were
+settings, not from the document that lists them. (The ten: six hooks, one of them counted at each of the two places it
+should be connected, the list of denied commands, the managed settings file and the sandbox.) Four were off: the sandbox was not installed, two checks were
 not connected, and nothing stopped a session from starting with every check bypassed. My own document
 listed two of the four as enforced.
 
