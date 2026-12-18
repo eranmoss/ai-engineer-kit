@@ -8,9 +8,12 @@ example, common mistakes, how to know it worked, and sources.
 
 **For** engineers and small teams who build with AI. You do not need a machine learning background.
 
+**Short on time?** Read chapters 1, 3, 7 and 8: how to judge a result, how to choose an approach, how to build the
+tests, and what can go wrong. About 10,000 words, or 40 minutes.
+
 | # | Chapter | The question it answers | State |
 |---|---|---|---|
-| 1 | [Evaluation-Driven Systems](01-evaluation-driven-systems.md) | How will we know it works? | Draft |
+| 1 | [Evaluation-Driven Systems](01-evaluation-driven-systems.md) | How will we know it works? | Done |
 | 2 | [Requirements before code](02-requirements-before-code.md) | Are we building the right thing? | Draft |
 | 3 | [Choosing the approach](03-choosing-the-approach.md) | Plain code, one model call, a workflow or an agent? Which model? | Draft |
 | 4 | [Tools and frameworks](04-tools-and-frameworks.md) | Which to use when, and when to use none? | Draft |
@@ -32,6 +35,9 @@ the part that tells you whether it works. This guide is about building both.
 **The chat in the examples.** Chapters 7 to 11 measure a small chat that answers questions about this workbook. It is
 switched off, because the guide is the point. Its code and its test set are still in the repository, so the figures can
 be checked.
+
+**The cookbook beside this guide** is the worked example behind it: an earlier process document written for one team,
+with the names replaced. It is in `document/` in the same repository. This guide is the one to read.
 
 **What goes out of date.** Methods last for years, product names and prices for weeks. Anything tied to a product
 or a price carries the date it was checked.

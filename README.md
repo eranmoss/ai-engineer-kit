@@ -4,23 +4,25 @@
 made building cheap; knowing whether the result is right is now the work. This repo is how I do it.
 
 - **[The AI Development Guide](guide/README.md)**: the main document. Eleven chapters, from how to judge a
-  result to which tools to use when. All 11 chapters are drafted.
+  result to which tools to use when. All 11 chapters are drafted. **Short on time?** Read chapters
+  [1](guide/01-evaluation-driven-systems.md), [3](guide/03-choosing-the-approach.md),
+  [7](guide/07-building-evaluations.md) and [8](guide/08-safety-and-security.md): about 10,000 words, or 40 minutes.
 - **[HOW-I-WORK.md](HOW-I-WORK.md)**: my own practice. Evaluation first, requirements validated
   before any code, small steps with proof, and rules for what cannot be undone.
 - **[SUGGESTIONS.md](SUGGESTIONS.md)**: ideas to try next, each with its smallest trial.
-- **The cookbook and its kit**, described below: an earlier process document written for one team, and
-  the scripts that go with it. Its general lessons are moving into the guide, chapter by chapter.
+- **The cookbook and its kit**, described below: the worked example behind the guide. It is an earlier process
+  document written for one team, with the scripts that go with it. The guide is the one to read.
 
-## Read it and ask it
+## Read it
 
 ```
 bin/cookbook serve     http://localhost:8099, on this machine only
 bin/cookbook eval      score the answers on the 32-question test set
 ```
 
-Every page has comments under its headings and a question box. Questions go through the Claude
-login on the machine, so no key is needed, and they are answered only from the page
-you choose, with a link to where the answer came from. Needs Node 20+, Python 3 with
+Every page has comments under its headings. The question box is off by default; `ASK=1 bin/cookbook serve`
+turns it on. Questions then go through the Claude login on the machine, so no key is needed, and they are
+answered only from the page you choose, with a link to where the answer came from. Needs Node 20+, Python 3 with
 `markdown-it-py`, and the `claude` command. A host for other people needs an API key instead:
 see `app/model.js`.
 

@@ -164,8 +164,7 @@ The job was to find which travel listings, from different sellers, are the same 
 | Are they the same? | A strong model | 3,243 asked, 787 accepted |
 
 The strong model saw 6% of what the cheap one read, and it changed the answer on a quarter of those. That is what you
-want to pay for. On three other cities kept aside for testing, 68 of the 74 matches it made were right, and it found
-68 of the 95 that exist.
+want to pay for. On the test set, 68 of the 74 matches it made were right, and it found 68 of the 95 that exist.
 
 **What it teaches**
 
