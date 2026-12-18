@@ -25,5 +25,9 @@ example, common mistakes, how to know it worked, and sources.
 **Three kinds of statement.** A figure from my own work says what it was measured on. A claim from someone else
 links to them. Anything else is my judgment, and you can disagree with it.
 
+**One word you will meet: harness.** It is the set-up around a model: the part that turns it into an agent, and
+the part that tells you whether it works. This guide is about building both.
+[Chapter 4](04-tools-and-frameworks.md#what-a-harness-is) says what the word means and how I approach it.
+
 **What goes out of date.** Methods last for years, product names and prices for weeks. Anything tied to a product
 or a price carries the date it was checked.

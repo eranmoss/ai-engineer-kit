@@ -49,6 +49,60 @@ Ask these five questions. If you cannot answer the first, stop there.
 4. **Is it alive, and who owns it?** Look at the last release, the licence and the owner.
 5. **Does it win on our own cases?** Try it on three real tasks, not on its demo (chapter 1).
 
+## What a harness is
+
+You will hear this word in most conversations about agents. It has a real meaning, and it is also used loosely. So when
+you use it, say what yours does.
+
+It comes from testing. A test harness is the set-up around the thing you are testing: it feeds in the inputs, runs it,
+and checks what comes out, the same way every time. In AI the word now means two things.
+
+| | The evaluation harness | The agent harness |
+|---|---|---|
+| What it is | What tells you whether a change made the system better or worse | Everything around the model that turns it into an agent |
+| Its parts | Cases with known right answers, a way to run them, scoring, and a record of every run | Instructions, tools, the loop, memory, limits and guards |
+| An example | [lm-evaluation-harness][t-lmeval], open source since 2020 | Claude Code. Anthropic calls its Agent SDK "a powerful, general-purpose [agent harness][t-longrun]" |
+| In this guide | Chapters 1 and 7 | Chapters 3 to 6, 8 and 9 |
+
+The widest [definition][t-anatomy] of the second kind is LangChain's: "every piece of code, configuration, and
+execution logic that isn't the model itself".
+
+**It matters. How much is not settled.** Anthropic [ran an agent over many sessions][t-longrun] to build a web
+application. What went wrong was put right in the harness. The agent tried to build everything at once. A later
+session saw that progress had been made, and declared the job done. Features were marked complete without being tested.
+The fixes were a file that lists the features, a progress file, a commit after each step, and a browser to test with.
+The post gives no figures. LangChain [says][t-anatomy] that it moved its coding agent from the top 30 to the top 5 on a
+public test "by only changing the harness". That is a seller's own account, and I have not checked the scores. The same
+post expects some of the harness to be "absorbed into the model" as models improve.
+
+**How I approach it**
+
+1. **The evaluation harness comes first.** Without it you cannot tell whether a change to the other one helped
+   (chapter 1). It is also the part that nobody can sell you. A tool can run your cases and add up the score. It cannot
+   tell you whether the cases are right.
+2. **Take an agent harness that exists.** I use a coding agent as it comes, and add my own layer as plain files: a
+   short rules file, skills, guards and checks (chapters 5 and 6).
+3. **Every part answers a failure that I saw.** A part that cannot name its failure comes out. That is the rule of this
+   chapter.
+4. **A sentence asks, code stops.** What must never happen is a guard in code, not a line in a prompt (chapter 8).
+5. **Test the parts again when the model changes.** A newer model may no longer need a part, and may behave worse with
+   it (chapters 9 and 11).
+6. **Keep it in files that you own,** so that it moves with you to the next tool.
+
+**Why you can build one without a framework.** A focused system needs a loop, a few tools and some limits. That is a
+small amount of code that you understand. A framework earns its place when many people must build in the same way, when
+you need its ready connections, or when you must see every step of thousands of runs a day. The tables below say which.
+
+**Both kinds at work.** LangChain's internal assistant, [Robin][t-robin], answers its staff in Slack. With the
+strongest model on every conversation, the average cost was $1.94. Now a separate model reads the first message. An
+open-ended request goes to the strong model, and a well-defined one goes to a cheaper model. About 70% go to the
+cheaper one, and the average is $1.13, which is 42% less. The routing is a part of the agent harness. The reason to
+believe in it comes from the evaluation harness. In a look back at 658 conversations, the strong model scored 0.17
+higher on their "friction-free" measure for open-ended requests. For well-defined ones it had no edge, at 3.9 times
+the cost. Routing
+by the type of task showed no clear difference. Two cautions: they report "no meaningful drop" in quality after routing
+without giving figures, and it is their own product.
+
 ## Agent frameworks
 
 **Start with no framework.** Anthropic [suggests using the API directly][t-agents], because many patterns take a few
@@ -237,6 +291,9 @@ Look again on: date, or the event that would change our mind
 All opened on 17 December 2026. Licences, releases and archived projects were checked on GitHub the same day. The links
 above go to the page behind each statement. The most useful to read in full:
 
+- On the word "harness", opened on 18 December 2026: LangChain, [The Anatomy of an Agent Harness][t-anatomy] (2026) and
+  [What It Actually Takes to Build on the Second Frontier of Intelligence][t-robin] (2026), and Anthropic,
+  [Effective harnesses for long-running agents][t-longrun] (2025).
 - Anthropic, [Building effective agents][t-agents] (2024). Why to start without a framework. Its list of tools is old,
   and it says so.
 - Anthropic, [Writing tools for agents][t-tools] (2025), and [Code execution with MCP][t-mcp-code] (2025).
@@ -244,6 +301,10 @@ above go to the page behind each statement. The most useful to read in full:
 - LiteLLM, [how the October attack happened][t-litellm-chain] (2026). A key left in a public repository for months.
 - MCP, [security best practices][t-mcp-sec].
 
+[t-lmeval]: https://github.com/EleutherAI/lm-evaluation-harness
+[t-anatomy]: https://www.langchain.com/blog/the-anatomy-of-an-agent-harness
+[t-longrun]: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents
+[t-robin]: https://www.langchain.com/blog/second-frontier-of-intelligence
 [t-openai-dep]: https://developers.openai.com/api/docs/deprecations
 [t-litellm-inc]: https://docs.litellm.ai/blog/security-incident-oct-21-2026
 [t-litellm-chain]: https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain
